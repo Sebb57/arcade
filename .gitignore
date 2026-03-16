@@ -1,0 +1,9 @@
+build
+*.so
+*.o
+debug/
+.cache/
+*.out
+*.gch
+.vscode/
+vgcore*
