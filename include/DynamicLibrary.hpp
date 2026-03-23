@@ -1,0 +1,64 @@
+/*
+** EPITECH PROJECT, 2026
+** Arcade
+** File description:
+** DynamicLibrary.hpp
+*/
+
+#pragma once
+#ifndef DYNAMICLIBRARY_HPP_
+    #define DYNAMICLIBRARY_HPP_
+
+#include <dlfcn.h>
+#include <exception>
+#include <iostream>
+#include <string>
+
+class DynamicLibrary {
+    void* _handle = nullptr;
+    std::string _path;
+
+    public:
+        DynamicLibrary(const std::string& path);
+        ~DynamicLibrary() noexcept;
+
+        std::size_t (*type)() = nullptr;
+
+        std::string getPath() const noexcept { return this->_path; }
+        void* getHandle() const noexcept { return this->_handle; }
+        template <typename T>
+        T loadFunction(std::string symbol)
+        {
+            dlerror();
+            T func = dlsym(this->_handle, symbol);
+            if (!func) {
+                std::string error = dlerror();
+                if (error.empty())
+                    throw FunctionLoadFailed(symbol);
+                std::cerr << std::endl;
+            }
+        }
+
+        class DynamicLibraryException : public std::exception {
+            protected:
+                std::string _msg;
+
+            public:
+                DynamicLibraryException(const std::string& msg) : _msg(msg) {}
+                virtual const char* what() const noexcept override { return this->_msg.c_str(); }
+        };
+
+        class LibraryLoadFailed : public DynamicLibraryException {
+            public:
+                LibraryLoadFailed(const std::string& path)
+                    : DynamicLibraryException("Unable to load dynamic library: " + path) {}
+        };
+
+        class FunctionLoadFailed : public DynamicLibraryException {
+            public:
+                FunctionLoadFailed(const std::string& funcName)
+                    : DynamicLibraryException("Unable to load function: " + funcName) {}
+        };
+};
+
+#endif /* DYNAMICLIBRARY_HPP_ */

@@ -7,3 +7,4 @@ debug/
 *.gch
 .vscode/
 vgcore*
+arcade
