@@ -1,49 +1,35 @@
-/**************************************************************\
-Edition:
-##  @date 18/03/2026 by @author Tsukini
-
-File Name:
-##  @file IGame.hpp
-
-File Description:
-##  You know, I don t think there are good or bad descriptions,
-##  for me, life is all about functions...
-\**************************************************************/
+/*
+** EPITECH PROJECT, 2026
+** Arcade
+** File description:
+** IGame.hpp
+*/
 
 #ifndef IGAME_H
     #define IGAME_H
-    
-    //----------------------------------------------------------------//
-    /* INCLUDE */
 
-    /* type */
-    #include "IGraphic.hpp"             // arcade::IGraphic
-    #include <cstddef>                  // std::size_t
-    #include <memory>                   // std::shared_ptr
+#include "IGraphic.hpp"
+#include <cstddef>
+#include <memory>
 
-namespace arcade { // namespace start
-//----------------------------------------------------------------//
-/* CLASS */
+namespace arcade {
 
-class IGame {
-    public:
-        // ---------- Pre-Function -------- //
-        virtual void update() = 0;
-        virtual void draw() = 0;
-        virtual void setGraphic(std::shared_ptr<arcade::IGraphic> graphic) = 0;
+    class IGame {
+        public:
+            virtual void update() = 0;
+            virtual void draw() = 0;
+            virtual void setGraphic(std::shared_ptr<arcade::IGraphic> graphic) = 0;
 
-        // ------------ Operator ---------- //
-        IGame& operator=(const IGame& object) = delete;
-        IGame& operator=(IGame&& object) = delete;
+            IGame& operator=(const IGame& object) = delete;
+            IGame& operator=(IGame&& object) = delete;
 
-        // ---------- Constructor --------- //
-        IGame() = default;
-        IGame(const IGame& object) = delete;
-        IGame(IGame&& object) = delete;
+            IGame() = default;
+            IGame(const IGame& object) = delete;
+            IGame(IGame&& object) = delete;
 
-        // ----------- Destructor --------- //
-        virtual ~IGame() = default;
-};
+            virtual ~IGame() = default;
+    };
 
-} // namespace end
+}
+
 #endif /* IGAME_H */
