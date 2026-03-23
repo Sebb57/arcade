@@ -9,11 +9,12 @@
 #ifndef AGAME_HPP_
     #define AGAME_HPP_
 
-#include "Engine.hpp"
 #include "IGame.hpp"
 #include <memory>
 
 namespace arcade {
+    class Engine;
+
     class AGame : public IGame {
         protected:
             std::weak_ptr<IGraphic> _graphic;
