@@ -17,7 +17,7 @@ File Description:
     /* INCLUDE */
 
     /* type */
-    #include "../graphics/IGraphic.hpp" // arcade::IGraphic
+    #include "IGraphic.hpp"             // arcade::IGraphic
     #include <cstddef>                  // std::size_t
     #include <memory>                   // std::shared_ptr
 
