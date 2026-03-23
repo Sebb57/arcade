@@ -40,20 +40,20 @@ struct rgb {
     std::uint8_t a = 255; // Transparent
 };
 
-struct vecotor2f {
+struct vector2f {
     /* data */
     float x = 0.0f;
     float y = 0.0f;
 
     // ------------ Operator ---------- //
-    vecotor2f operator-() const {return {-x, -y};};
-    vecotor2f operator*(float f) const {return {x * f, y * f};}
-    vecotor2f operator*(const vecotor2f& v) const {return {x * v.x, y * v.y};}
-    vecotor2f operator/(float f) const {return {x / f, y / f};}
-    vecotor2f operator/(const vecotor2f& v) const {return {x / v.x, y / v.y};}
-    vecotor2f operator+(float f) const {return {x + f, y + f};}
-    vecotor2f operator+(const vecotor2f& v) const {return {x + v.x, y + v.y};}
-    vecotor2f& operator+=(const vecotor2f& v) {x += v.x; y += v.y; return *this;}
+    vector2f operator-() const {return {-x, -y};};
+    vector2f operator*(float f) const {return {x * f, y * f};}
+    vector2f operator*(const vector2f& v) const {return {x * v.x, y * v.y};}
+    vector2f operator/(float f) const {return {x / f, y / f};}
+    vector2f operator/(const vector2f& v) const {return {x / v.x, y / v.y};}
+    vector2f operator+(float f) const {return {x + f, y + f};}
+    vector2f operator+(const vector2f& v) const {return {x + v.x, y + v.y};}
+    vector2f& operator+=(const vector2f& v) {x += v.x; y += v.y; return *this;}
 };
 
 enum class EventType {
@@ -100,9 +100,9 @@ class IGraphic {
         virtual std::size_t percentageToPixelHeight(float percentage) const noexcept = 0;
 
         /* draw */
-        virtual void drawShape(std::vector<arcade::vecotor2f> point, arcade::rgb bcolor = {0, 0, 0, 0}, arcade::rgb color = {0, 0, 0, 0}, bool fill = false, arcade::vecotor2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
-        virtual void drawSprite(std::string path, arcade::vecotor2f sheetOrigin = {0.0f, 0.0f}, arcade::vecotor2f spriteSize = {16.0f, 16.0f},  float scale = 1.0f, arcade::vecotor2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
-        virtual void drawText(std::string, arcade::vecotor2f origin = {0.0f, 0.0f}, arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0}, float scale = 1.0f, std::string font = "/usr/share/fonts/liberation-mono/LiberationMono-Regular.ttf") const = 0;
+        virtual void drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor = {0, 0, 0, 0}, arcade::rgb color = {0, 0, 0, 0}, bool fill = false, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
+        virtual void drawSprite(std::string path, arcade::vector2f sheetOrigin = {0.0f, 0.0f}, arcade::vector2f spriteSize = {16.0f, 16.0f},  float scale = 1.0f, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
+        virtual void drawText(std::string, arcade::vector2f origin = {0.0f, 0.0f}, arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0}, float scale = 1.0f, std::string font = "/usr/share/fonts/liberation-mono/LiberationMono-Regular.ttf") const = 0;
 
         // ------------ Operator ---------- //
         IGraphic& operator=(const IGraphic& object) = delete;
