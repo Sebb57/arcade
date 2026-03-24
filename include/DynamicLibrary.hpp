@@ -30,13 +30,12 @@ class DynamicLibrary {
         T loadFunction(std::string symbol)
         {
             dlerror();
-            T func = dlsym(this->_handle, symbol);
-            if (!func) {
-                std::string error = dlerror();
-                if (error.empty())
-                    throw FunctionLoadFailed(symbol);
-                std::cerr << std::endl;
-            }
+            T func = reinterpret_cast<T>(dlsym(this->_handle, symbol.c_str()));
+            const char *error = dlerror();
+
+            if (error != nullptr || !func)
+                throw FunctionLoadFailed(symbol);
+            return func;
         }
 
         class DynamicLibraryException : public std::exception {
@@ -58,6 +57,12 @@ class DynamicLibrary {
             public:
                 FunctionLoadFailed(const std::string& funcName)
                     : DynamicLibraryException("Unable to load function: " + funcName) {}
+        };
+
+        class NotGraphicalLibrary : public DynamicLibraryException {
+            public:
+                NotGraphicalLibrary(const std::string& path)
+                    : DynamicLibraryException("Error: '" + path + "' not a graphical library") {}
         };
 };
 

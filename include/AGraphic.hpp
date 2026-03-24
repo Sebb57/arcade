@@ -11,6 +11,8 @@
 
 #include "IGraphic.hpp"
 
+    #define TYPE_GRAPHIC 0
+
 namespace arcade {
     class Engine;
 

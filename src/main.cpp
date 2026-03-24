@@ -1,16 +1,46 @@
-#include <cstddef>
-#include <dlfcn.h>
+/*
+** EPITECH PROJECT, 2026
+** Arcade
+** File description:
+** main.cpp
+*/
 
-typedef int (*entryPoint_t)();
+#include <iostream>
+#include <string>
+#include "constants.hpp"
+#include "Engine.hpp"
 
-int main(void)
+static bool isSharedLibraryPath(const std::string& path)
 {
-    void* handles[] = {dlopen("./lib/lib1.so", RTLD_LAZY | RTLD_DEEPBIND), NULL};
+    const std::string suffix = ".so";
 
-    for (int i = 0; handles[i]; i++) {
-        entryPoint_t func = (entryPoint_t)dlsym(handles[i], "myEntryPoint");
-        func();
-        dlclose(handles[i]);
+    if (path.size() < suffix.size())
+        return false;
+    return path.compare(path.size() - suffix.size(), suffix.size(), suffix) == 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc != 2) {
+        std::cerr << "Usage: ./arcade ./lib/graphic_lib.so" << std::endl;
+        return FAILURE;
     }
-    return 0;
+
+    const std::string libraryPath = argv[1];
+
+    if (!isSharedLibraryPath(libraryPath)) {
+        std::cerr << "Error: argument must be a path inside ./lib/ ending with .so" << std::endl;
+        return FAILURE;
+    }
+
+    try {
+        arcade::Engine engine(libraryPath);
+
+        engine.startEngine();
+    } catch (const std::exception& exception) {
+        std::cerr << exception.what() << std::endl;
+        return FAILURE;
+    }
+
+    return SUCCESS;
 }

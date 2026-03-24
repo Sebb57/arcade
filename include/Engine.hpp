@@ -13,6 +13,9 @@
 #include "IGame.hpp"
 #include "IGraphic.hpp"
 #include <memory>
+#include <string>
+
+class DynamicLibrary;
 
 namespace arcade {
     enum Status {
@@ -21,13 +24,33 @@ namespace arcade {
     };
 
     class Engine {
+        enum PendingSwitch {
+            None,
+            Menu,
+            Game
+        };
+
         Status _status = Status::Running;
+        PendingSwitch _pendingGameSwitch = None;
+        bool _pendingGraphicSwitch = false;
 
         std::shared_ptr<IGame> _game;
         std::shared_ptr<IGraphic> _graphic;
         std::shared_ptr<GameMenu> _menu;
+        std::shared_ptr<DynamicLibrary> _graphicLib;
+        std::shared_ptr<DynamicLibrary> _gameLib;
+        std::string _graphicPath;
+        std::string _gamePath = "./lib/arcade_menu.so";
+
+        void applyPendingSwitches();
+        void performSwitchToMenu();
+        void performSwitchGame();
+        void performSwitchGraphic();
 
         public:
+            Engine(const std::string& graphicPath);
+            ~Engine();
+
             void startEngine();
             void stopEngine();
 

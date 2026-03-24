@@ -4,18 +4,38 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_FLAGS_DEBUG "-ggdb3")
 
 project(arcade)
+find_package(Curses REQUIRED)
 
-add_library(lib1 SHARED src/lib/lib1.cpp)
-target_include_directories(lib1 PUBLIC include)
-set_target_properties(lib1 PROPERTIES
+add_library(core
+    src/Engine.cpp
+    src/DynamicLibrary.cpp
+    src/lib/games/GameMenu.cpp
+)
+target_include_directories(core PUBLIC include)
+target_link_libraries(core PUBLIC ${CMAKE_DL_LIBS})
+set_target_properties(core PROPERTIES
+    POSITION_INDEPENDENT_CODE ON
+)
+
+add_library(arcade_menu SHARED
+    src/lib/games/GameMenu.cpp
+)
+target_include_directories(arcade_menu PUBLIC include)
+target_link_libraries(arcade_menu PRIVATE core)
+set_target_properties(arcade_menu PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
 
-add_library(core
-    src/empty.cpp
+add_library(arcade_ncurses SHARED
+    src/lib/Ncurses.cpp
 )
-target_include_directories(core PUBLIC include)
+target_include_directories(arcade_ncurses PUBLIC include ${CURSES_INCLUDE_DIR})
+target_link_libraries(arcade_ncurses PRIVATE ${CURSES_LIBRARIES})
+set_target_properties(arcade_ncurses PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
 
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE core)

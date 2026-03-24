@@ -1,0 +1,169 @@
+/*
+** EPITECH PROJECT, 2026
+** Arcade
+** File description:
+** Engine.cpp
+*/
+
+#include "Engine.hpp"
+#include "DynamicLibrary.hpp"
+#include "constants.hpp"
+#include <chrono>
+#include <exception>
+#include <memory>
+#include <string>
+#include <thread>
+
+    #define GRAPHIC 0
+    #define GAME 2
+
+static std::shared_ptr<arcade::IGraphic> loadGraphic(arcade::Engine& engine, DynamicLibrary& library)
+{
+    arcade::IGraphic *(*factory)(arcade::Engine&) = library.loadFunction<arcade::IGraphic *(*)(arcade::Engine&)>("factory");
+
+    return std::shared_ptr<arcade::IGraphic>(factory(engine));
+}
+
+static std::shared_ptr<arcade::IGame> loadGame(arcade::Engine& engine, DynamicLibrary& library)
+{
+    arcade::IGame *(*factory)(arcade::Engine&) = library.loadFunction<arcade::IGame *(*)(arcade::Engine&)>("factory");
+
+    return std::shared_ptr<arcade::IGame>(factory(engine));
+}
+
+arcade::Engine::Engine(const std::string& graphicPath) : _graphicPath(graphicPath)
+{
+    this->_menu = std::make_shared<GameMenu>(*this);
+    this->_game = this->_menu;
+
+    this->_graphicLib = std::make_shared<DynamicLibrary>(graphicPath);
+    if (!this->_graphicLib->type || this->_graphicLib->type() != GRAPHIC)
+        throw DynamicLibrary::NotGraphicalLibrary(graphicPath);
+    this->_graphic = loadGraphic(*this, *this->_graphicLib);
+    this->_game->setGraphic(this->_graphic);
+}
+
+arcade::Engine::~Engine()
+{
+    if (this->_graphic && this->_graphic->isOpen())
+        this->_graphic->close();
+    this->_game.reset();
+    this->_menu.reset();
+    this->_graphic.reset();
+    this->_gameLib.reset();
+    this->_graphicLib.reset();
+}
+
+void arcade::Engine::startEngine()
+{
+    this->_status = Running;
+    if (!this->_graphic->isOpen())
+        this->_graphic->open();
+    while (this->isAlive() && this->_graphic->isOpen()) {
+        this->tick();
+        std::this_thread::sleep_for(std::chrono::milliseconds(16));
+    }
+}
+
+void arcade::Engine::stopEngine()
+{
+    this->_status = Stopped;
+    if (this->_graphic && this->_graphic->isOpen())
+        this->_graphic->close();
+}
+
+void arcade::Engine::tick()
+{
+    if (!this->_game)
+        return;
+    this->_game->update();
+    this->applyPendingSwitches();
+    if (!this->_game)
+        return;
+    this->_game->draw();
+}
+
+void arcade::Engine::switchToMenu()
+{
+    this->_pendingGameSwitch = Menu;
+}
+
+void arcade::Engine::switchGame()
+{
+    this->_pendingGameSwitch = Game;
+}
+
+void arcade::Engine::switchGraphic()
+{
+    this->_pendingGraphicSwitch = true;
+}
+
+void arcade::Engine::applyPendingSwitches()
+{
+    PendingSwitch pendingGameSwitch = this->_pendingGameSwitch;
+    bool pendingGraphicSwitch = this->_pendingGraphicSwitch;
+
+    this->_pendingGameSwitch = None;
+    this->_pendingGraphicSwitch = false;
+    if (pendingGameSwitch == Menu)
+        this->performSwitchToMenu();
+    else if (pendingGameSwitch == Game)
+        this->performSwitchGame();
+    if (pendingGraphicSwitch)
+        this->performSwitchGraphic();
+}
+
+void arcade::Engine::performSwitchToMenu()
+{
+    this->_game = this->_menu;
+    this->_gamePath = "./lib/arcade_menu.so";
+    this->_game->setGraphic(this->_graphic);
+}
+
+void arcade::Engine::performSwitchGame()
+{
+    std::string path = this->_menu->getSelectedGame();
+    std::shared_ptr<DynamicLibrary> library;
+    std::shared_ptr<IGame> game;
+
+    if (path.empty())
+        return;
+    try {
+        library = std::make_shared<DynamicLibrary>(path);
+        if (!library->type || library->type() != GAME)
+            return;
+        game = loadGame(*this, *library);
+        game->setGraphic(this->_graphic);
+        this->_game = game;
+        this->_gameLib = library;
+        this->_gamePath = path;
+    } catch (const std::exception&) {
+        this->performSwitchToMenu();
+    }
+}
+
+void arcade::Engine::performSwitchGraphic()
+{
+    std::string path = this->_menu->getSelectedGraphic();
+    bool wasOpen = this->_graphic && this->_graphic->isOpen();
+
+    if (path.empty() || path == this->_graphicPath)
+        return;
+    try {
+        std::shared_ptr<DynamicLibrary> library = std::make_shared<DynamicLibrary>(path);
+        std::shared_ptr<IGraphic> graphic;
+
+        if (!library->type || library->type() != GRAPHIC)
+            return;
+        graphic = loadGraphic(*this, *library);
+        if (wasOpen)
+            this->_graphic->close();
+        this->_graphic = graphic;
+        this->_game->setGraphic(this->_graphic);
+        this->_graphicLib = library;
+        this->_graphicPath = path;
+        if (wasOpen)
+            this->_graphic->open();
+    } catch (const std::exception&) {
+    }
+}

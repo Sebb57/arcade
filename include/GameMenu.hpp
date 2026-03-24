@@ -10,7 +10,12 @@
     #define GAMEMENU_HPP_
 
 #include "AGame.hpp"
+#include <string>
 #include <vector>
+
+    #define GRAPHIC 0
+    #define GRAPHIC_TERM 1
+    #define GAME 2
 
     #define SELECTION_GAME false
     #define SELECTION_GRAPHIC true
@@ -23,6 +28,9 @@ namespace arcade {
         std::size_t _graphicIndex = 0;
         std::vector<std::string> _gamePaths;
         std::vector<std::string> _graphicPaths;
+        std::string _gamePath;
+        std::string _graphicPath;
+        std::string _username = "John Doe";
 
         public:
             GameMenu(Engine& engine);
@@ -31,8 +39,14 @@ namespace arcade {
             void update() final;
             void draw() final;
 
-            std::string const getSelectedGraphic() const noexcept { return this->_graphicPaths[this->_graphicIndex]; }
-            std::string const getSelectedGame() const noexcept { return this->_gamePaths[this->_gameIndex]; }
+            std::string const getSelectedGraphic() const noexcept
+            {
+                return this->_graphicPath;
+            }
+            std::string const getSelectedGame() const noexcept
+            {
+                return this->_gamePath;
+            }
     };
 }
 
