@@ -28,7 +28,7 @@ set_target_properties(arcade_menu PROPERTIES
 )
 
 add_library(arcade_ncurses SHARED
-    src/lib/Ncurses.cpp
+    src/lib/graphics/Ncurses.cpp
 )
 target_include_directories(arcade_ncurses PUBLIC include ${CURSES_INCLUDE_DIR})
 target_link_libraries(arcade_ncurses PRIVATE ${CURSES_LIBRARIES})
