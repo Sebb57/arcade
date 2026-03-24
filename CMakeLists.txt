@@ -5,6 +5,7 @@ set(CMAKE_CXX_FLAGS_DEBUG "-ggdb3")
 
 project(arcade)
 find_package(Curses REQUIRED)
+find_package(SDL2 REQUIRED)
 
 add_library(core
     src/Engine.cpp
@@ -33,6 +34,16 @@ add_library(arcade_ncurses SHARED
 target_include_directories(arcade_ncurses PUBLIC include ${CURSES_INCLUDE_DIR})
 target_link_libraries(arcade_ncurses PRIVATE ${CURSES_LIBRARIES})
 set_target_properties(arcade_ncurses PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
+
+add_library(arcade_sdl2 SHARED
+    src/graphics/SDL2.cpp
+)
+target_include_directories(arcade_sdl2 PUBLIC include ${SDL2_INCLUDE_DIRS})
+target_link_libraries(arcade_sdl2 PRIVATE ${SDL2_LIBRARIES})
+set_target_properties(arcade_sdl2 PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
