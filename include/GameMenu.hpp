@@ -13,10 +13,6 @@
 #include <string>
 #include <vector>
 
-    #define GRAPHIC 0
-    #define GRAPHIC_TERM 1
-    #define GAME 2
-
     #define SELECTION_GAME false
     #define SELECTION_GRAPHIC true
 

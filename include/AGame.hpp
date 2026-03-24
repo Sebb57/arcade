@@ -12,8 +12,6 @@
 #include "IGame.hpp"
 #include <memory>
 
-    #define TYPE_GAME 2
-
 namespace arcade {
     class Engine;
 

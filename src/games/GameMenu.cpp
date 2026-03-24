@@ -5,9 +5,10 @@
 ** GameMenu.cpp
 */
 
-#include "GameMenu.hpp"
+#include "constants.hpp"
 #include "DynamicLibrary.hpp"
 #include "Engine.hpp"
+#include "GameMenu.hpp"
 #include <algorithm>
 #include <dirent.h>
 #include <exception>
@@ -36,7 +37,7 @@ static bool isGraphicLibrary(const std::string& path)
 
     if (!library.type)
         return false;
-    return library.type() == GRAPHIC;
+    return library.type() == TYPE_GRAPHIC;
 }
 
 static bool isGameLibrary(const std::string& path)
@@ -45,7 +46,7 @@ static bool isGameLibrary(const std::string& path)
 
     if (!library.type)
         return false;
-    return library.type() == GAME;
+    return library.type() == TYPE_GAME;
 }
 
 arcade::GameMenu::GameMenu(Engine& engine) : AGame(engine)
