@@ -76,39 +76,36 @@ std::shared_ptr<arcade::Event> arcade::SDL2::listen() const
         return event;
     while (SDL_PollEvent(&SDL2event) != 0) {
         switch (SDL2event.type) {
-			case SDL_QUIT:
-				return event;
+            case SDL_QUIT:
+                event->type = arcade::EventType::Quit;
+                return event;
             case SDL_KEYDOWN:
-                switch(SDL2event.key.keysym.sym ){
-                    case SDLK_q:
-                        event->type = arcade::EventType::Quit;
-                        std::cout << "quit" << std::endl;
-                        return event;
-                    event->type = arcade::EventType::Key;
-                    event->status = true;
+                if (SDL2event.key.keysym.sym == SDLK_q) {
+                    event->type = arcade::EventType::Quit;
+                    return event;
+                }
+                event->type = arcade::EventType::Key;
+                event->status = true;
+                switch (SDL2event.key.keysym.sym) {
                     case SDLK_LEFT:
-                        std::cout << "left" << std::endl;
                         event->key = 79;
-                        break;
+                        return event;
                     case SDLK_RIGHT:
-                        std::cout << "right" << std::endl;
                         event->key = 80;
-                        break;
-                    case SDLK_UP:
-                        std::cout << "up" << std::endl;
-                        event->key = 82;
-                        break;
+                        return event;
                     case SDLK_DOWN:
-                        std::cout << "down" << std::endl;
                         event->key = 81;
-                        break;
+                        return event;
+                    case SDLK_UP:
+                        event->key = 82;
+                        return event;
+                    case SDLK_RETURN:
                     case SDLK_KP_ENTER:
-                        std::cout << "enter" << std::endl;
                         event->key = 13;
-                        break;
+                        return event;
                     default:
                         event->key = static_cast<char>(SDL2event.key.keysym.sym);
-                        break;
+                        return event;
                 }
         }
     }
