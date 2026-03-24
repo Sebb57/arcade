@@ -18,7 +18,7 @@ set_target_properties(core PROPERTIES
 )
 
 add_library(arcade_menu SHARED
-    src/lib/games/GameMenu.cpp
+    src/games/GameMenu.cpp
 )
 target_include_directories(arcade_menu PUBLIC include)
 target_link_libraries(arcade_menu PRIVATE core)
@@ -28,7 +28,7 @@ set_target_properties(arcade_menu PROPERTIES
 )
 
 add_library(arcade_ncurses SHARED
-    src/lib/graphics/Ncurses.cpp
+    src/graphics/Ncurses.cpp
 )
 target_include_directories(arcade_ncurses PUBLIC include ${CURSES_INCLUDE_DIR})
 target_link_libraries(arcade_ncurses PRIVATE ${CURSES_LIBRARIES})
