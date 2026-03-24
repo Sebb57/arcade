@@ -146,7 +146,7 @@ void arcade::Ncurses::update()
     this->_width = COLS;
     this->_height = LINES;
     refresh();
-    this->_nextFrameTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000 / NCURSES_FPS_LIMIT);
+    this->_nextFrameTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000 / FPS_LIMIT);
 }
 
 void arcade::Ncurses::drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor,
