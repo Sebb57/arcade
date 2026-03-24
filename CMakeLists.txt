@@ -9,7 +9,7 @@ find_package(Curses REQUIRED)
 add_library(core
     src/Engine.cpp
     src/DynamicLibrary.cpp
-    src/lib/games/GameMenu.cpp
+    src/games/GameMenu.cpp
 )
 target_include_directories(core PUBLIC include)
 target_link_libraries(core PUBLIC ${CMAKE_DL_LIBS})
