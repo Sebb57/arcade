@@ -23,11 +23,7 @@ namespace arcade {
             SDL_Window *_window = nullptr;
 
         public:
-            SDL2(Engine& engine) noexcept : AGraphic(engine) {
-                if ( SDL_Init( SDL_INIT_EVERYTHING ) < 0 ) {
-                    std::cout << "Error initializing SDL: " << SDL_GetError() << std::endl;
-                } 
-            }
+            SDL2(Engine& engine) noexcept : AGraphic(engine) {}
             ~SDL2() override = default;
 
             void open(const std::size_t width = 800, const std::size_t height = 600, std::string title = "Arcade") final;
@@ -45,7 +41,7 @@ namespace arcade {
             void drawText(std::string text, arcade::vector2f origin = {0.0f, 0.0f},
                 arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0},
                 float scale = 1.0f,
-                std::string font = "/usr/share/fonts/liberation-mono/LiberationMono-Regular.ttf") const final;
+                std::string font = "/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf") const final;
     };
 }
 

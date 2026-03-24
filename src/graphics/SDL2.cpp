@@ -183,19 +183,36 @@ void arcade::SDL2::drawSprite(std::string path, arcade::vector2f sheetOrigin, ar
     SDL_DestroyTexture(texture);
 }
 
-void arcade::SDL2::drawText(std::string text, arcade::vector2f origin, arcade::rgb color, arcade::rgb fcolor,
-    float scale, std::string font) const
+void arcade::SDL2::drawText(std::string text, arcade::vector2f origin,
+    arcade::rgb color, arcade::rgb fcolor, float scale, std::string font) const
 {
-    TTF_Font* SDL2Font = TTF_OpenFont(font.c_str(), 24);
-    SDL_Color SDL2Color = {color.r, color.g, color.b};
-    SDL_Surface* surfaceMessage = TTF_RenderText_Solid(SDL2Font, text.c_str(), SDL2Color); 
-    SDL_Texture* Message = SDL_CreateTextureFromSurface(this->_renderer, surfaceMessage);
-    SDL_Rect Message_rect;
-    Message_rect.x = origin.x * this->_width;
-    Message_rect.y = origin.y * this->_height;
-    SDL_RenderCopy(this->_renderer, Message, NULL, &Message_rect);
+    if (!this->_isOpen)
+        return;
+    TTF_Font* SDL2Font = TTF_OpenFont(font.c_str(), 24 * scale);
+    if (!SDL2Font) {
+        return;
+    }
+    SDL_Color SDL2Color = {color.r, color.g, color.b, color.a};
+    SDL_Surface* surfaceMessage = TTF_RenderText_Solid(SDL2Font, text.c_str(), SDL2Color);
+    if (!surfaceMessage) {
+        TTF_CloseFont(SDL2Font);
+        return;
+    }
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(this->_renderer, surfaceMessage);
+    if (!texture) {
+        SDL_FreeSurface(surfaceMessage);
+        TTF_CloseFont(SDL2Font);
+        return;
+    }
+    SDL_Rect rect;
+    rect.x = origin.x * this->_width;
+    rect.y = origin.y * this->_height;
+    rect.w = surfaceMessage->w;
+    rect.h = surfaceMessage->h;
+    SDL_RenderCopy(this->_renderer, texture, NULL, &rect);
+    SDL_DestroyTexture(texture);
     SDL_FreeSurface(surfaceMessage);
-    SDL_DestroyTexture(Message);
+    TTF_CloseFont(SDL2Font);
 }
 
 extern "C" {
