@@ -5,6 +5,7 @@ set(CMAKE_CXX_FLAGS_DEBUG "-ggdb3")
 
 project(arcade)
 find_package(Curses REQUIRED)
+find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 
 add_library(core
     src/Engine.cpp
@@ -33,6 +34,16 @@ add_library(arcade_ncurses SHARED
 target_include_directories(arcade_ncurses PUBLIC include ${CURSES_INCLUDE_DIR})
 target_link_libraries(arcade_ncurses PRIVATE ${CURSES_LIBRARIES})
 set_target_properties(arcade_ncurses PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
+
+add_library(arcade_sfml SHARED
+    src/graphics/SFML.cpp
+)
+target_include_directories(arcade_sfml PUBLIC include)
+target_link_libraries(arcade_sfml PRIVATE sfml-graphics sfml-window sfml-system)
+set_target_properties(arcade_sfml PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
