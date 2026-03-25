@@ -79,7 +79,7 @@ namespace arcade {
 
             virtual void drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor = {0, 0, 0, 0}, arcade::rgb color = {0, 0, 0, 0}, bool fill = false, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
             virtual void drawSprite(std::string path, arcade::vector2f sheetOrigin = {0.0f, 0.0f}, arcade::vector2f spriteSize = {16.0f, 16.0f},  float scale = 1.0f, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
-            virtual void drawText(std::string, arcade::vector2f origin = {0.0f, 0.0f}, arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0}, float scale = 1.0f, std::string font = "/usr/share/fonts/liberation-mono/LiberationMono-Regular.ttf") const = 0;
+            virtual void drawText(std::string, arcade::vector2f origin = {0.0f, 0.0f}, arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0}, float scale = 1.0f, std::string font = "./assets/Arial Regular.ttf") const = 0;
 
             IGraphic& operator=(const IGraphic& object) = delete;
             IGraphic& operator=(IGraphic&& object) = delete;
