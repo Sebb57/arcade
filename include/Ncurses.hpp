@@ -36,7 +36,7 @@ namespace arcade {
             void drawText(std::string text, arcade::vector2f origin = {0.0f, 0.0f},
                 arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0},
                 float scale = 1.0f,
-                std::string font = "/usr/share/fonts/liberation-mono-fonts/LiberationMono-Regular.ttf") const final;
+                std::string font = "./assets/Arial Regular.ttf") const final;
     };
 }
 
