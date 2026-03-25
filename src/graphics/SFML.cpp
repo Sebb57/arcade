@@ -8,11 +8,17 @@
 #include "constants.hpp"
 #include "SFML.hpp"
 #include <iostream>
+#include <math.h>
 #include <thread>
 
 static sf::Vector2f vectorNormalize(arcade::vector2f vector, std::size_t width, std::size_t height)
 {
     return sf::Vector2f(vector.x * width, vector.y * height);
+}
+
+static sf::Color colorNormalize(arcade::rgb color)
+{
+    return sf::Color(color.r, color.g, color.b, color.a);
 }
 
 void arcade::SFML::open(const std::size_t width, const std::size_t height, std::string title)
@@ -91,13 +97,50 @@ void arcade::SFML::update()
 void arcade::SFML::drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor,
     arcade::rgb color, bool fill, arcade::vector2f origin, float angle) const
 {
+    sf::VertexArray array(fill ? sf::PrimitiveType::TrianglesFan : sf::PrimitiveType::LinesStrip);
 
+    for (std::size_t i = 0; i < point.size(); i++) {
+        sf::Vector2f normalizedOrigin = vectorNormalize(origin, this->_width, this->_height);
+
+        sf::Vector2f pos = vectorNormalize(point[i], this->_width, this->_height);
+        pos.x -= normalizedOrigin.x;
+        pos.y -= normalizedOrigin.y;
+
+        sf::Vector2f rotatedPos;
+        rotatedPos.x = pos.x * cos(angle) - pos.y * sin(angle) + normalizedOrigin.x;
+        rotatedPos.y = pos.x * sin(angle) + pos.y * cos(angle) + normalizedOrigin.y;
+
+        sf::Vertex vertex(rotatedPos);
+
+        vertex.color = colorNormalize(color);
+        array.append(vertex);
+    }
+    if (!fill)
+        array.append(array[0]);
+
+    this->_window->draw(array);
 }
 
 void arcade::SFML::drawSprite(std::string path, arcade::vector2f sheetOrigin,
     arcade::vector2f spriteSize, float scale, arcade::vector2f origin, float angle) const
 {
+    sf::Texture texture;
 
+    if (!texture.loadFromFile(path))
+        return;
+
+    sf::Vector2f normalizedOrigin = vectorNormalize(origin, this->_width, this->_height);
+    sf::Vector2f normalizedSheetOrigin = vectorNormalize(sheetOrigin, this->_width, this->_height);
+
+    sf::Sprite sprite;
+    sprite.setTexture(texture);
+    sprite.setTextureRect(sf::IntRect(normalizedSheetOrigin.x, normalizedSheetOrigin.y, spriteSize.x, spriteSize.y));
+    sprite.setPosition(normalizedOrigin);
+    sprite.setRotation(angle);
+    sprite.setScale({scale, scale});
+    sprite.setOrigin(normalizedOrigin);
+
+    this->_window->draw(sprite);
 }
 
 void arcade::SFML::drawText(std::string text, arcade::vector2f origin, arcade::rgb color,
@@ -109,8 +152,8 @@ void arcade::SFML::drawText(std::string text, arcade::vector2f origin, arcade::r
     sf::Text sfmlText;
     sfmlText.setFont(sfmlFont);
     sfmlText.setCharacterSize(20 * scale);
-    sfmlText.setFillColor(sf::Color(color.r, color.g, color.b, color.a));
-    sfmlText.setOutlineColor(sf::Color(fcolor.r, fcolor.g, fcolor.b, fcolor.a));
+    sfmlText.setFillColor(colorNormalize(color));
+    sfmlText.setOutlineColor(colorNormalize(fcolor));
     sfmlText.setOutlineThickness(2 * scale);
     sfmlText.setString(text);
 
