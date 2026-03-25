@@ -135,9 +135,9 @@ void arcade::GameMenu::draw()
     static std::random_device rd;
     static std::mt19937 gen(rd());
     static std::uniform_int_distribution<int> dist(1, 255);
-    static std::uniform_int_distribution<int> scaleR(1, 150);
-    static std::uniform_int_distribution<int> scaleR1(1, 150);
-    static std::uniform_int_distribution<int> scaleR2(1, 150);
+    static std::uniform_int_distribution<int> scaleR(1, 1);
+    static std::uniform_int_distribution<int> scaleR1(1, 1);
+    static std::uniform_int_distribution<int> scaleR2(1, 1);
     int scaleRo = static_cast<int>(scaleR(gen));
     int scaleR1o = static_cast<int>(scaleR1(gen));
     int scaleR2o = static_cast<int>(scaleR2(gen));
@@ -155,9 +155,9 @@ void arcade::GameMenu::draw()
     static int angle = 0;
     static int velocity = 0;
     graphic->drawShape(test, arcade::rgb{255, 255, 255, 255}, randomColor, true, {0.4, 0.4}, angle);
-    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleRo, arcade::vector2f{0.2,0.3}, angle);
-    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleR1o, arcade::vector2f{0.3,0.6}, angle);
-    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleR2o, arcade::vector2f{0.4,0.3}, angle);
+    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1278,981}, scaleRo, arcade::vector2f{0.2,0.3}, angle);
+    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1278,981}, scaleR1o, arcade::vector2f{0.3,0.6}, angle);
+    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1278,981}, scaleR2o, arcade::vector2f{0.4,0.3}, angle);
     angle = (angle + velocity) % 360;
     velocity++;
     graphic->drawText("Arcade Menu", {0.4f, 0.05f}, {255, 255, 255});
