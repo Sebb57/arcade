@@ -31,6 +31,16 @@ set_target_properties(arcade_menu PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
 
+add_library(arcade_debug SHARED
+    src/games/debugGame.cpp
+)
+target_include_directories(arcade_debug PUBLIC include)
+target_link_libraries(arcade_debug PRIVATE core)
+set_target_properties(arcade_debug PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
+
 add_library(arcade_ncurses SHARED
     src/graphics/Ncurses.cpp
 )
