@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <thread>
 #include "constants.hpp"
+#include <cmath>
 
 void arcade::SDL2::open(const std::size_t width, const std::size_t height, std::string title)
 {
@@ -132,13 +133,25 @@ void arcade::SDL2::update()
 void arcade::SDL2::drawShape(std::vector<arcade::vector2f> points, arcade::rgb bcolor, arcade::rgb color, bool fill,
     arcade::vector2f origin, float angle) const 
 {
-    if (!this->_isOpen || points.size() == 0)
+    if (!this->_isOpen || points.empty())
         return;
     std::vector<SDL_Point> SDL2points;
-    for (arcade::vector2f& p:  points) {
+    float rad = angle * static_cast<float>(M_PI) / 180.0f;
+    float cosA = std::cos(rad);
+    float sinA = std::sin(rad);
+    for (const arcade::vector2f& p : points) {
+        arcade::vector2f rotated = p;
+        if (angle != 0.0f) {
+            float tx = p.x - origin.x;
+            float ty = p.y - origin.y;
+            float rx = tx * cosA - ty * sinA;
+            float ry = tx * sinA + ty * cosA;
+            rotated.x = rx + origin.x;
+            rotated.y = ry + origin.y;
+        }
         SDL_Point pt;
-        pt.x = static_cast<int>((this->_width * p.x));
-        pt.y = static_cast<int>((this->_height * p.y));
+        pt.x = static_cast<int>(this->_width * rotated.x);
+        pt.y = static_cast<int>(this->_height * rotated.y);
         SDL2points.push_back(pt);
     }
     if (fill) {
