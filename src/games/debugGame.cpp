@@ -155,9 +155,9 @@ void arcade::GameMenu::draw()
     static int angle = 0;
     static int velocity = 0;
     graphic->drawShape(test, arcade::rgb{255, 255, 255, 255}, randomColor, true, {0.4, 0.4}, angle);
-    graphic->drawSprite("../../assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleRo, arcade::vector2f{0.2,0.3}, angle);
-    graphic->drawSprite("../../assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleR1o, arcade::vector2f{0.3,0.6}, angle);
-    graphic->drawSprite("/home/seb//wallpapers/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleR2o, arcade::vector2f{0.4,0.3}, angle);
+    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleRo, arcade::vector2f{0.2,0.3}, angle);
+    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleR1o, arcade::vector2f{0.3,0.6}, angle);
+    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1,1}, scaleR2o, arcade::vector2f{0.4,0.3}, angle);
     angle = (angle + velocity) % 360;
     velocity++;
     graphic->drawText("Arcade Menu", {0.4f, 0.05f}, {255, 255, 255});
