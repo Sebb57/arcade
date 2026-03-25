@@ -136,9 +136,9 @@ void arcade::SFML::drawSprite(std::string path, arcade::vector2f sheetOrigin,
     sprite.setTexture(texture);
     sprite.setTextureRect(sf::IntRect(normalizedSheetOrigin.x, normalizedSheetOrigin.y, spriteSize.x, spriteSize.y));
     sprite.setPosition(normalizedOrigin);
+    sprite.setOrigin({spriteSize.x / 2, spriteSize.y / 2});
     sprite.setRotation(angle);
     sprite.setScale({scale, scale});
-    sprite.setOrigin(normalizedOrigin);
 
     this->_window->draw(sprite);
 }
