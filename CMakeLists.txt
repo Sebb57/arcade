@@ -8,6 +8,7 @@ find_package(Curses REQUIRED)
 find_package(SDL2 REQUIRED)
 find_package(SDL2_image REQUIRED)
 find_package(SDL2_ttf REQUIRED)
+find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 
 add_library(core
     src/Engine.cpp
@@ -54,6 +55,16 @@ set_target_properties(arcade_sdl2 PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
+add_library(arcade_sfml SHARED
+    src/graphics/SFML.cpp
+)
+target_include_directories(arcade_sfml PUBLIC include)
+target_link_libraries(arcade_sfml PRIVATE sfml-graphics sfml-window sfml-system)
+set_target_properties(arcade_sfml PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
+
 add_executable(${PROJECT_NAME} src/main.cpp)
 target_link_libraries(${PROJECT_NAME} PRIVATE core)
 set_target_properties(${PROJECT_NAME} PROPERTIES
