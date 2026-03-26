@@ -141,64 +141,43 @@ void arcade::SDL2::update()
     this->_nextFrameTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000 / FPS_LIMIT);
 }
 
-void arcade::SDL2::drawLine(std::vector<arcade::vector2f> point, arcade::rgb color, arcade::vector2f origin, float angle) const
+void arcade::SDL2::drawLine(arcade::vector2f pos, float length, arcade::rgb color, float angle) const
 {
-    if (!this->_isOpen || point.empty())
+    if (!this->_isOpen)
         return;
-    std::vector<SDL_Point> SDL2points;
+    SDL_SetRenderDrawColor(this->_renderer, color.r, color.g, color.b, 255);
     float rad = angle * static_cast<float>(M_PI) / 180.0f;
     float cosA = std::cos(rad);
     float sinA = std::sin(rad);
-    for (const arcade::vector2f& p : point) {
-        arcade::vector2f rotated = p;
-        if (angle != 0.0f) {
-            float tx = p.x - origin.x;
-            float ty = p.y - origin.y;
-            float rx = tx * cosA - ty * sinA;
-            float ry = tx * sinA + ty * cosA;
-            rotated.x = rx + origin.x;
-            rotated.y = ry + origin.y;
-        }
-        SDL_Point pt;
-        pt.x = static_cast<int>(this->_width * rotated.x);
-        pt.y = static_cast<int>(this->_height * rotated.y);
-        SDL2points.push_back(pt);
-    }
-    SDL_RenderDrawLines(this->_renderer, SDL2points.data(), SDL2points.size());
-    SDL_RenderDrawLine(this->_renderer,
-        SDL2points.back().x, SDL2points.back().y,
-        SDL2points.front().x, SDL2points.front().y
-    );
+    arcade::vector2f end;
+    end.x = pos.x + length * cosA;
+    end.y = pos.y + length * sinA;
+    int x1 = static_cast<int>(this->_width * pos.x);
+    int y1 = static_cast<int>(this->_height * pos.y);
+    int x2 = static_cast<int>(this->_width * end.x);
+    int y2 = static_cast<int>(this->_height * end.y);
+    SDL_RenderDrawLine(this->_renderer, x1, y1, x2, y2);
 }
 
-void arcade::SDL2::drawRectangle(std::vector<arcade::vector2f> point, arcade::rgb bcolor, arcade::rgb color, bool fill, arcade::vector2f origin, float angle) const
+void arcade::SDL2::drawRectangle(arcade::vector2f pos, arcade::vector2f size,
+    arcade::rgb bcolor, arcade::rgb color, bool fill, float angle) const
 {
-    if (!this->_isOpen || point.empty())
+    if (!this->_isOpen)
         return;
-    std::vector<SDL_Point> SDL2points;
     float rad = angle * static_cast<float>(M_PI) / 180.0f;
     float cosA = std::cos(rad);
     float sinA = std::sin(rad);
-    for (const arcade::vector2f& p : point) {
-        arcade::vector2f rotated = p;
-        if (angle != 0.0f) {
-            float tx = p.x - origin.x;
-            float ty = p.y - origin.y;
-            float rx = tx * cosA - ty * sinA;
-            float ry = tx * sinA + ty * cosA;
-            rotated.x = rx + origin.x;
-            rotated.y = ry + origin.y;
-        }
-        SDL_Point pt;
-        pt.x = static_cast<int>(this->_width * rotated.x);
-        pt.y = static_cast<int>(this->_height * rotated.y);
-        SDL2points.push_back(pt);
+    SDL_FRect rect;
+    rect.x = this->_width * pos.x *cosA;
+    rect.y = this->_height * pos.y * sinA;
+    rect.w = size.x;
+    rect.h = size.y;
+    if (fill) {
+        SDL_SetRenderDrawColor(this->_renderer, color.r, color.g, color.b, 255);
+        SDL_RenderFillRectF(this->_renderer, &rect);
     }
-    SDL_RenderDrawLines(this->_renderer, SDL2points.data(), SDL2points.size());
-    SDL_RenderDrawLine(this->_renderer,
-        SDL2points.back().x, SDL2points.back().y,
-        SDL2points.front().x, SDL2points.front().y
-    );
+    SDL_SetRenderDrawColor(this->_renderer, bcolor.r, bcolor.g, bcolor.b, 255);
+    SDL_RenderDrawRectF(this->_renderer, &rect);
 }
 
 void arcade::SDL2::drawSprite(std::string path, float scale, arcade::vector2f origin, float angle) const
