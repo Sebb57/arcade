@@ -11,6 +11,7 @@
 #include "Engine.hpp"
 #include "GameMenu.hpp"
 #include <algorithm>
+#include <cstdlib>
 #include <dirent.h>
 #include <exception>
 #include <memory>
@@ -85,37 +86,39 @@ arcade::GameMenu::GameMenu(Engine& engine) : AGame(engine)
 void arcade::GameMenu::update()
 {
     std::shared_ptr<arcade::IGraphic> graphic = this->_graphic.lock();
-    std::shared_ptr<arcade::Event> event;
+    std::queue<arcade::Event> event;
 
     if (!graphic || !graphic->isOpen())
         return;
     event = graphic->listen();
-    if (!event)
+    if (event.empty())
         return;
-    if (event->type == arcade::EventType::Quit)
-        this->_engine.switchToMenu();
-    if (event->type == arcade::EventType::Key && event->status) {
-        switch (event->key) {
-            case 79:
-            case 80:
-                this->_selection = !this->_selection;
-                break;
-            case 81:
-                if (this->_selection && this->_graphicIndex + 1 < this->_graphicPaths.size())
-                    this->_graphicIndex += 1;
-                if (!this->_selection && this->_gameIndex + 1 < this->_gamePaths.size())
-                    this->_gameIndex += 1;
-                break;
-            case 82:
-                if (this->_selection && this->_graphicIndex > 0)
-                    this->_graphicIndex -= 1;
-                if (!this->_selection && this->_gameIndex > 0)
-                    this->_gameIndex -= 1;
-                break;
-            case 13:
-                break;
-            default:
-                break;
+    for(; !event.empty(); event.pop()) {
+        if (event.front().type == arcade::EventType::Quit)
+            this->_engine.switchToMenu();
+        if (event.front().type == arcade::EventType::Key && event.front().status) {
+            switch (event.front().key) {
+                case 79:
+                case 80:
+                    this->_selection = !this->_selection;
+                    break;
+                case 81:
+                    if (this->_selection && this->_graphicIndex + 1 < this->_graphicPaths.size())
+                        this->_graphicIndex += 1;
+                    if (!this->_selection && this->_gameIndex + 1 < this->_gamePaths.size())
+                        this->_gameIndex += 1;
+                    break;
+                case 82:
+                    if (this->_selection && this->_graphicIndex > 0)
+                        this->_graphicIndex -= 1;
+                    if (!this->_selection && this->_gameIndex > 0)
+                        this->_gameIndex -= 1;
+                    break;
+                case 13:
+                    break;
+                default:
+                    break;
+            }
         }
     }
 }
@@ -148,19 +151,17 @@ void arcade::GameMenu::draw()
     static_cast<std::uint8_t>(dist(gen))
     };
     std::vector<arcade::vector2f> test;
-    test.push_back(arcade::vector2f{0.1, 0.1});
-    test.push_back(arcade::vector2f{0.4, 0.2});
-    test.push_back(arcade::vector2f{0.2, 0.2});
-    test.push_back(arcade::vector2f{0.1, 0.4});
+    test.push_back(arcade::vector2f{0.1, 0.5});
     static int angle = 0;
     static int velocity = 0;
-    graphic->drawShape(test, arcade::rgb{255, 255, 255, 255}, randomColor, true, {0.4, 0.4}, angle);
-    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1278,981}, scaleRo, arcade::vector2f{0.2,0.3}, angle);
-    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1278,981}, scaleR1o, arcade::vector2f{0.3,0.6}, angle);
-    graphic->drawSprite("assets/thanks.png", arcade::vector2f{0,0}, arcade::vector2f{1278,981}, scaleR2o, arcade::vector2f{0.4,0.3}, angle);
+    graphic->drawLine({0.3,0.5}, 10, randomColor, angle);
+    graphic->drawRectangle({0.1,0.5}, {20, 20}, randomColor, randomColor, true, angle);
+    graphic->drawSprite("assets/thanks.png", scaleRo, arcade::vector2f{0,0}, angle);
+    graphic->drawSprite("assets/thanks.png", scaleR1o, arcade::vector2f{0.3,0.6}, angle);
+    graphic->drawSprite("assets/thanks.png", scaleR2o, arcade::vector2f{0.4,0.3}, angle);
     angle = (angle + velocity) % 360;
     velocity++;
-    graphic->drawText("Arcade Menu", {0.4f, 0.05f}, {255, 255, 255});
+    graphic->drawText("Debug game", {0.4f, 0.05f}, {255, 255, 255});
     graphic->drawText("Press ENTER to validate your choice", {0.28f, 0.95f}, {255, 255, 255});
 
     x = 0.1f;
