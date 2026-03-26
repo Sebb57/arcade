@@ -78,8 +78,8 @@ namespace arcade {
             virtual std::size_t percentageToPixelWidth(float percentage) const noexcept = 0;
             virtual std::size_t percentageToPixelHeight(float percentage) const noexcept = 0;
 
-            virtual void drawLine(std::vector<arcade::vector2f> point, arcade::rgb color = {0, 0, 0, 0}, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
-            virtual void drawRectangle(std::vector<arcade::vector2f> point, arcade::rgb bcolor = {0, 0, 0, 0}, arcade::rgb color = {0, 0, 0, 0}, bool fill = false, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
+            virtual void drawLine(arcade::vector2f pos, float length, arcade::rgb color = {0, 0, 0, 0}, float angle = 0.0f) const = 0;
+            virtual void drawRectangle(arcade::vector2f pos, arcade::vector2f size, arcade::rgb bcolor = {0, 0, 0, 0}, arcade::rgb color = {0, 0, 0, 0}, bool fill = false, float angle = 0.0f) const = 0;
             virtual void drawSprite(std::string path, float scale = 1.0f, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
             virtual void drawText(std::string, arcade::vector2f origin = {0.0f, 0.0f}, arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0}, float scale = 1.0f, std::string font = "./assets/Arial Regular.ttf") const = 0;
 
