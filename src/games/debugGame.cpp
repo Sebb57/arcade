@@ -154,12 +154,12 @@ void arcade::GameMenu::draw()
     static int angle = 0;
     static int velocity = 0;
     graphic->drawLine(test, randomColor, {0.4, 0.4}, angle);
-    graphic->drawSprite("assets/thanks.png", scaleRo, arcade::vector2f{0.2,0.3}, angle);
+    graphic->drawSprite("assets/thanks.png", scaleRo, arcade::vector2f{0,0}, angle);
     graphic->drawSprite("assets/thanks.png", scaleR1o, arcade::vector2f{0.3,0.6}, angle);
     graphic->drawSprite("assets/thanks.png", scaleR2o, arcade::vector2f{0.4,0.3}, angle);
     angle = (angle + velocity) % 360;
     velocity++;
-    graphic->drawText("Arcade Menu", {0.4f, 0.05f}, {255, 255, 255});
+    graphic->drawText("Debug game", {0.4f, 0.05f}, {255, 255, 255});
     graphic->drawText("Press ENTER to validate your choice", {0.28f, 0.95f}, {255, 255, 255});
 
     x = 0.1f;

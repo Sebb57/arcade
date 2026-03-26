@@ -213,6 +213,10 @@ void arcade::SDL2::drawSprite(std::string path, float scale, arcade::vector2f or
     SDL_Rect rcSprite;
     rcSprite.x = origin.x * this->_width;
     rcSprite.y = origin.y * this->_height;
+    int width = 0, height = 0;
+    SDL_QueryTexture(texture, NULL, NULL, &width, &height);
+    rcSprite.w = width * scale;
+    rcSprite.h = height * scale;
     SDL_RenderCopyEx(this->_renderer, texture, NULL, &rcSprite, angle, NULL, SDL_FLIP_NONE);
     SDL_DestroyTexture(texture);
 }
