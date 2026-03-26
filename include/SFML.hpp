@@ -13,6 +13,7 @@
 #include <chrono>
 #include <map>
 #include <memory>
+#include <queue>
 #include <SFML/Graphics.hpp>
 #include <SFML/System.hpp>
 #include <SFML/Window.hpp>
@@ -30,7 +31,7 @@ namespace arcade {
 
             void open(const std::size_t width = 800, const std::size_t height = 600, std::string title = "Arcade") final;
             void close() final;
-            std::shared_ptr<arcade::Event> listen() const final;
+            std::queue<arcade::Event> listen() const final;
             void clear() const final;
             void update() final;
 

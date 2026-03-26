@@ -11,6 +11,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <queue>
 #include <vector>
 #include <string>
 
@@ -67,7 +68,7 @@ namespace arcade {
         public:
             virtual void open(const std::size_t width = 800, const std::size_t height = 600, std::string title = "Arcade") = 0;
             virtual void close() = 0;
-            virtual std::shared_ptr<arcade::Event> listen() const = 0;
+            virtual std::queue<arcade::Event> listen() const = 0;
             virtual void clear() const = 0;
             virtual void update() = 0;
             virtual bool isOpen() const noexcept = 0;
@@ -77,8 +78,9 @@ namespace arcade {
             virtual std::size_t percentageToPixelWidth(float percentage) const noexcept = 0;
             virtual std::size_t percentageToPixelHeight(float percentage) const noexcept = 0;
 
-            virtual void drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor = {0, 0, 0, 0}, arcade::rgb color = {0, 0, 0, 0}, bool fill = false, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
-            virtual void drawSprite(std::string path, arcade::vector2f sheetOrigin = {0.0f, 0.0f}, arcade::vector2f spriteSize = {16.0f, 16.0f},  float scale = 1.0f, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
+            virtual void drawLine(std::vector<arcade::vector2f> point, arcade::rgb color = {0, 0, 0, 0}, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
+            virtual void drawRectangle(std::vector<arcade::vector2f> point, arcade::rgb bcolor = {0, 0, 0, 0}, arcade::rgb color = {0, 0, 0, 0}, bool fill = false, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
+            virtual void drawSprite(std::string path, float scale = 1.0f, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const = 0;
             virtual void drawText(std::string, arcade::vector2f origin = {0.0f, 0.0f}, arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0}, float scale = 1.0f, std::string font = "./assets/Arial Regular.ttf") const = 0;
 
             IGraphic& operator=(const IGraphic& object) = delete;
