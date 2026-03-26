@@ -85,7 +85,6 @@ std::queue<arcade::Event> arcade::SDL2::listen() const
                 return event;
             case SDL_KEYDOWN:
                 if (SDL2event.key.keysym.sym == SDLK_q) {
-                    std::cout << "q" << std::endl;
                     currentEvent.type = arcade::EventType::Quit;
                     event.push(currentEvent);
                     break;
@@ -94,28 +93,23 @@ std::queue<arcade::Event> arcade::SDL2::listen() const
                 currentEvent.status = true;
                 switch (SDL2event.key.keysym.sym) {
                     case SDLK_LEFT:
-                        std::cout << "left" << std::endl;
                         currentEvent.key = 79;
                         event.push(currentEvent);
                         break;
                     case SDLK_RIGHT:
-                        std::cout << "right" << std::endl;
                         currentEvent.key = 80;
                         event.push(currentEvent);
                         break;
                     case SDLK_DOWN:
-                        std::cout << "down" << std::endl;
                         currentEvent.key = 81;
                         event.push(currentEvent);
                         break;
                     case SDLK_UP:
-                        std::cout << "up" << std::endl;
                         currentEvent.key = 82;
                         event.push(currentEvent);
                         break;
                     case SDLK_RETURN:
                     case SDLK_KP_ENTER:
-                        std::cout << "enter" << std::endl;
                         currentEvent.key = 13;
                         event.push(currentEvent);
                         break;
@@ -178,7 +172,34 @@ void arcade::SDL2::drawLine(std::vector<arcade::vector2f> point, arcade::rgb col
 }
 
 void arcade::SDL2::drawRectangle(std::vector<arcade::vector2f> point, arcade::rgb bcolor, arcade::rgb color, bool fill, arcade::vector2f origin, float angle) const
-{}
+{
+    if (!this->_isOpen || point.empty())
+        return;
+    std::vector<SDL_Point> SDL2points;
+    float rad = angle * static_cast<float>(M_PI) / 180.0f;
+    float cosA = std::cos(rad);
+    float sinA = std::sin(rad);
+    for (const arcade::vector2f& p : point) {
+        arcade::vector2f rotated = p;
+        if (angle != 0.0f) {
+            float tx = p.x - origin.x;
+            float ty = p.y - origin.y;
+            float rx = tx * cosA - ty * sinA;
+            float ry = tx * sinA + ty * cosA;
+            rotated.x = rx + origin.x;
+            rotated.y = ry + origin.y;
+        }
+        SDL_Point pt;
+        pt.x = static_cast<int>(this->_width * rotated.x);
+        pt.y = static_cast<int>(this->_height * rotated.y);
+        SDL2points.push_back(pt);
+    }
+    SDL_RenderDrawLines(this->_renderer, SDL2points.data(), SDL2points.size());
+    SDL_RenderDrawLine(this->_renderer,
+        SDL2points.back().x, SDL2points.back().y,
+        SDL2points.front().x, SDL2points.front().y
+    );
+}
 
 void arcade::SDL2::drawSprite(std::string path, float scale, arcade::vector2f origin, float angle) const
 {
