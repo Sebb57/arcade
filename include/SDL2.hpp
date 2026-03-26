@@ -14,6 +14,7 @@
 #include <SDL2/SDL.h>
 #include <chrono>
 #include <memory>
+#include <queue>
 
 namespace arcade {
     class SDL2 : public AGraphic {
@@ -28,7 +29,7 @@ namespace arcade {
 
             void open(const std::size_t width = 800, const std::size_t height = 600, std::string title = "Arcade") final;
             void close() final;
-            std::shared_ptr<arcade::Event> listen() const final;
+            std::queue<arcade::Event> listen() const final;
             void clear() const final;
             void update() final;
 

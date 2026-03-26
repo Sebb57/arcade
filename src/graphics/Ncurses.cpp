@@ -91,9 +91,9 @@ void arcade::Ncurses::close()
     this->_isOpen = false;
 }
 
-std::shared_ptr<arcade::Event> arcade::Ncurses::listen() const
+std::queue<arcade::Event> arcade::Ncurses::listen() const
 {
-    std::shared_ptr<arcade::Event> event = std::make_shared<arcade::Event>();
+    std::queue<arcade::Event> events;
     int key = ERR;
 
     if (!this->_isOpen)
@@ -128,7 +128,7 @@ std::shared_ptr<arcade::Event> arcade::Ncurses::listen() const
             event->key = static_cast<char>(key);
             break;
     }
-    return event;
+    return events;
 }
 
 void arcade::Ncurses::clear() const

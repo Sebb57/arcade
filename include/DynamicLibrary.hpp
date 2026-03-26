@@ -25,7 +25,6 @@ class DynamicLibrary {
         std::size_t (*type)() = nullptr;
 
         std::string getPath() const noexcept { return this->_path; }
-        void* getHandle() const noexcept { return this->_handle; }
         template <typename T>
         T loadFunction(std::string symbol)
         {
