@@ -5,9 +5,10 @@
 ** GameMenu.cpp
 */
 
-#include "GameMenu.hpp"
+#include "constants.hpp"
 #include "DynamicLibrary.hpp"
 #include "Engine.hpp"
+#include "GameMenu.hpp"
 #include <algorithm>
 #include <dirent.h>
 #include <exception>
@@ -36,7 +37,7 @@ static bool isGraphicLibrary(const std::string& path)
 
     if (!library.type)
         return false;
-    return library.type() == GRAPHIC;
+    return library.type() == TYPE_GRAPHIC;
 }
 
 static bool isGameLibrary(const std::string& path)
@@ -45,7 +46,7 @@ static bool isGameLibrary(const std::string& path)
 
     if (!library.type)
         return false;
-    return library.type() == GAME;
+    return library.type() == TYPE_GAME;
 }
 
 arcade::GameMenu::GameMenu(Engine& engine) : AGame(engine)
@@ -82,43 +83,45 @@ arcade::GameMenu::GameMenu(Engine& engine) : AGame(engine)
 void arcade::GameMenu::update()
 {
     std::shared_ptr<arcade::IGraphic> graphic = this->_graphic.lock();
-    std::shared_ptr<arcade::Event> event;
+    std::queue<arcade::Event> event;
 
     if (!graphic || !graphic->isOpen())
         return;
     event = graphic->listen();
-    if (!event)
+    if (event.empty())
         return;
-    if (event->type == arcade::EventType::Quit) {
-        this->_engine.stopEngine();
-        return;
-    }
-    if (event->type == arcade::EventType::Key && event->status) {
-        switch (event->key) {
-            case 79:
-            case 80:
-                this->_selection = !this->_selection;
-                break;
-            case 81:
-                if (this->_selection && this->_graphicIndex + 1 < this->_graphicPaths.size())
-                    this->_graphicIndex += 1;
-                if (!this->_selection && this->_gameIndex + 1 < this->_gamePaths.size())
-                    this->_gameIndex += 1;
-                break;
-            case 82:
-                if (this->_selection && this->_graphicIndex > 0)
-                    this->_graphicIndex -= 1;
-                if (!this->_selection && this->_gameIndex > 0)
-                    this->_gameIndex -= 1;
-                break;
-            case 13:
-                if (this->_selection)
-                    this->_engine.switchGraphic();
-                else
-                    this->_engine.switchGame();
-                break;
-            default:
-                break;
+    for(; !event.empty(); event.pop()) {
+        if (event.front().type == arcade::EventType::Quit) {
+            this->_engine.stopEngine();
+            return;
+        }
+        if (event.front().type == arcade::EventType::Key && event.front().status) {
+            switch (event.front().key) {
+                case 79:
+                case 80:
+                    this->_selection = !this->_selection;
+                    break;
+                case 81:
+                    if (this->_selection && this->_graphicIndex + 1 < this->_graphicPaths.size())
+                        this->_graphicIndex += 1;
+                    if (!this->_selection && this->_gameIndex + 1 < this->_gamePaths.size())
+                        this->_gameIndex += 1;
+                    break;
+                case 82:
+                    if (this->_selection && this->_graphicIndex > 0)
+                        this->_graphicIndex -= 1;
+                    if (!this->_selection && this->_gameIndex > 0)
+                        this->_gameIndex -= 1;
+                    break;
+                case 13:
+                    if (this->_selection)
+                        this->_engine.switchGraphic();
+                    else
+                        this->_engine.switchGame();
+                    break;
+                default:
+                    break;
+            }
         }
     }
 }

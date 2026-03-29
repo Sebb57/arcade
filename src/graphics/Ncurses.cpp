@@ -91,9 +91,9 @@ void arcade::Ncurses::close()
     this->_isOpen = false;
 }
 
-std::shared_ptr<arcade::Event> arcade::Ncurses::listen() const
+std::queue<arcade::Event> arcade::Ncurses::listen() const
 {
-    std::shared_ptr<arcade::Event> event = std::make_shared<arcade::Event>();
+    std::queue<arcade::Event> events;
     int key = ERR;
 
     if (!this->_isOpen)
@@ -128,7 +128,7 @@ std::shared_ptr<arcade::Event> arcade::Ncurses::listen() const
             event->key = static_cast<char>(key);
             break;
     }
-    return event;
+    return events;
 }
 
 void arcade::Ncurses::clear() const
@@ -146,7 +146,7 @@ void arcade::Ncurses::update()
     this->_width = COLS;
     this->_height = LINES;
     refresh();
-    this->_nextFrameTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000 / NCURSES_FPS_LIMIT);
+    this->_nextFrameTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000 / FPS_LIMIT);
 }
 
 void arcade::Ncurses::drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor,
