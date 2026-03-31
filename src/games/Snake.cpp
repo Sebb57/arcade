@@ -3,6 +3,8 @@
 #include "constants.hpp"
 #include <cstdlib>
 #include <ctime>
+#include <ctime>
+
 
 arcade::Snake::Snake(Engine& engine) : AGame(engine)
 {
@@ -34,8 +36,8 @@ void arcade::Snake::_placeFood()
         pos.x = (std::rand() % _cols) * _cellSize;
         pos.y = (std::rand() % _rows) * _cellSize;
         bool valid = true;
-        for (auto& seg : _body)
-            if (seg.x == pos.x && seg.y == pos.y)
+        for (std::deque<arcade::vector2f>::iterator it = _body.begin(); it != _body.end(); ++it)
+            if (it->x == pos.x && it->y == pos.y)
                 valid = false;
         if (valid) {
             _food = pos;
@@ -48,19 +50,29 @@ void arcade::Snake::_placeFood()
 
 void arcade::Snake::handleInput()
 {
-    auto events = _graphic.lock()->listen();
+    std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
+    if (!g)
+        return;
+
+    std::queue<arcade::Event> events = g->listen();
 
     while (!events.empty()) {
-        auto event = events.front();
+        arcade::Event event = events.front();
         events.pop();
 
         if (event.type != arcade::EventType::Key || !event.status)
             continue;
 
-        if (event.key == 'w' && _direction != DOWN)  _direction = UP;
-        if (event.key == 's' && _direction != UP)    _direction = DOWN;
-        if (event.key == 'a' && _direction != RIGHT) _direction = LEFT;
-        if (event.key == 'd' && _direction != LEFT)  _direction = RIGHT;
+        if (event.key == 's' && _direction != DOWN)
+            _direction = UP;
+        if (event.key == 'z' && _direction != UP)
+            _direction = DOWN;
+        if (event.key == 'd' && _direction != RIGHT)
+            _direction = LEFT;
+        if (event.key == 'q' && _direction != LEFT)
+            _direction = RIGHT;
+        if (event.key == 'w')
+            _engine.switchToMenu();
     }
 }
 
@@ -68,10 +80,14 @@ void arcade::Snake::move()
 {
     arcade::vector2f head = _body.front();
 
-    if (_direction == UP)    head.y -= _cellSize;
-    if (_direction == DOWN)  head.y += _cellSize;
-    if (_direction == LEFT)  head.x -= _cellSize;
-    if (_direction == RIGHT) head.x += _cellSize;
+    if (_direction == UP)
+        head.y -= _cellSize;
+    if (_direction == DOWN)
+        head.y += _cellSize;
+    if (_direction == LEFT)
+        head.x -= _cellSize;
+    if (_direction == RIGHT)
+        head.x += _cellSize;
 
     _body.push_front(head);
 
@@ -94,7 +110,7 @@ void arcade::Snake::checkCollision()
         return;
     }
 
-    for (auto it = _body.begin() + 1; it != _body.end(); ++it) {
+    for (std::deque<arcade::vector2f>::iterator it = _body.begin() + 1; it != _body.end(); ++it) {
         if (head.x == it->x && head.y == it->y) {
             _alive = false;
             return;
@@ -103,11 +119,7 @@ void arcade::Snake::checkCollision()
 }
 
 void arcade::Snake::update()
-{
-        auto g = _graphic.lock();
-    if (g) g->drawText("Snake update called", {0.4f, 0.4f}, {255, 0, 0});
-    if (g) g->update();
-    
+{    
     if (!_alive)
         return;
 
@@ -123,34 +135,31 @@ void arcade::Snake::update()
 
 void arcade::Snake::draw()
 {
-    auto g = _graphic.lock();
+    std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
     if (!g)
         return;
-
     g->clear(); 
 
-    float gridW = _cols * _cellSize;
-    float gridH = _rows * _cellSize;
-    float originX = (100.0f - gridW) / 2.0f;
-    float originY = (100.0f - gridH) / 2.0f;
+    float gridW = _cols * _cellSize / 100.0f;
+    float gridH = _rows * _cellSize / 100.0f;
+    float originX = (1.0f - gridW) / 2.0f;
+    float originY = (1.0f - gridH) / 2.0f;
+    float cell = _cellSize / 100.0f;
 
     g->drawLine({originX, originY}, gridW, {255,255,255,255}, 0.0f);
     g->drawLine({originX, originY + gridH}, gridW, {255,255,255,255}, 0.0f);
     g->drawLine({originX, originY}, gridH, {255,255,255,255}, 90.0f);
     g->drawLine({originX + gridW, originY}, gridH, {255,255,255,255}, 90.0f);
 
-    for (auto& seg : _body)
-        g->drawRectangle(
-            {originX + seg.x, originY + seg.y},
-            {_cellSize, _cellSize},
-            {80, 180, 80, 255}, {60, 160, 60, 255}, true
-        );
+    for (std::deque<arcade::vector2f>::iterator it = _body.begin(); it != _body.end(); ++it) {
+        arcade::vector2f pos = {originX + it->x / 100.0f, originY + it->y / 100.0f};
+        arcade::vector2f size = {_cellSize / 100.0f, _cellSize / 100.0f};
+        g->drawRectangle(pos, size, {80, 180, 80, 255}, {60, 160, 60, 255}, true);
+    }
 
-    g->drawRectangle(
-        {originX + _food.x, originY + _food.y},
-        {_cellSize, _cellSize},
-        {220, 60, 60, 255}, {200, 40, 40, 255}, true
-    );
+    arcade::vector2f foodPos  = {originX + _food.x / 100.0f, originY + _food.y / 100.0f};
+    arcade::vector2f foodSize = {cell, cell};
+    g->drawRectangle(foodPos, foodSize, {220, 60, 60, 255}, {200, 40, 40, 255}, true);
 
     if (!_alive)
         g->drawText("GAME OVER", {originX + gridW / 2.0f, originY + gridH / 2.0f}, {255,80,80,255});
@@ -158,12 +167,14 @@ void arcade::Snake::draw()
     g->update();
 }
 
-extern "C" arcade::IGame* factory(arcade::Engine& engine)
-{
-    return new arcade::Snake(engine);
-}
+extern "C" {
+    __attribute__((visibility("default"))) arcade::IGame* factory(arcade::Engine& engine)
+    {
+        return new arcade::Snake(engine);
+    }
 
-extern "C" std::size_t type()
-{
-    return TYPE_GAME;
+    __attribute__((visibility("default"))) std::size_t type()
+    {
+        return TYPE_GAME;
+    }
 }
