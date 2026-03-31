@@ -66,22 +66,23 @@ static short getBackgroundColorPair(const arcade::rgb& color)
 
 static short getBothColorPair(const arcade::rgb& color, const arcade::rgb& bcolor)
 {
-    static std::map<short, short> pairs;
+    static std::map<std::pair<short, short>, short> pairs;
     static short nextPair = 20;
-    short fcolor = rgbToNcursesColor(color);
+    short foreground = rgbToNcursesColor(color);
     short background = rgbToNcursesColor(bcolor);
+    std::pair<short, short> colorPair(foreground, background);
 
     if (color.a == 0)
         return getBackgroundColorPair(bcolor);
     if (bcolor.a == 0)
         return getColorPair(color);
 
-    if (pairs.find(fcolor) != pairs.end())
-        return pairs[background];
-    init_pair(nextPair, fcolor, background);
-    pairs[fcolor] = nextPair;
+    if (pairs.find(colorPair) != pairs.end())
+        return pairs[colorPair];
+    init_pair(nextPair, foreground, background);
+    pairs[colorPair] = nextPair;
     nextPair += 1;
-    return pairs[background];
+    return pairs[colorPair];
 }
 
 static arcade::rgb getAsciiColor(const char c)
@@ -304,6 +305,7 @@ void arcade::Ncurses::drawSprite(std::string path, float scale, arcade::vector2f
             mvaddch(y, x, line[i + 2]);
             attroff(COLOR_PAIR(getBothColorPair(color, bcolor)));
         }
+        x -= line.size() / 3;
         y++;
     }
 }
