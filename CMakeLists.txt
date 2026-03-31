@@ -80,3 +80,13 @@ target_link_libraries(${PROJECT_NAME} PRIVATE core)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
+
+add_library(arcade_snake SHARED
+    src/games/Snake.cpp
+)
+target_include_directories(arcade_snake PUBLIC include)
+target_link_libraries(arcade_snake PRIVATE core)
+set_target_properties(arcade_snake PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
