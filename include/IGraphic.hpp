@@ -24,6 +24,9 @@ namespace arcade {
         std::uint8_t g = 0;
         std::uint8_t b = 0;
         std::uint8_t a = 255;
+
+        bool operator==(const rgb& v) {return this->r == v.r && this->g == v.g && this->b == v.b && this->a == v.a;}
+        bool operator!=(const rgb& v) {return this->r != v.r || this->g != v.g || this->b != v.b || this->a != v.a;}
     };
 
     struct vector2f {
