@@ -14,11 +14,17 @@ namespace arcade {
             arcade::vector2f _food;
             Direction _direction;
             bool _alive;
+            float _speed;
+            float _timer;
+            int _score;
+            int _cols;
+            int _rows;
+            float _cellSize;
 
+            void _placeFood();
             void handleInput();
             void move();
             void checkCollision();
-            void eat();
 
         public:
             Snake(Engine& engine);
