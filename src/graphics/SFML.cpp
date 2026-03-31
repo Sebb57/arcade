@@ -8,7 +8,7 @@
 #include "constants.hpp"
 #include "SFML.hpp"
 #include <iostream>
-#include <math.h>
+#include <cmath>
 #include <thread>
 
 static sf::Vector2f vectorNormalize(arcade::vector2f vector, std::size_t width, std::size_t height)
@@ -23,11 +23,14 @@ static sf::Color colorNormalize(arcade::rgb color)
 
 void arcade::SFML::open(const std::size_t width, const std::size_t height, std::string title)
 {
-    this->_window = std::make_unique<sf::RenderWindow>(sf::VideoMode(width, height, 32), "Arcade", sf::Style::Default);
+    if (this->_isOpen)
+        return;
+    this->_window = std::make_unique<sf::RenderWindow>(sf::VideoMode(width, height, 32), title, sf::Style::Default);
     this->_window->setFramerateLimit(FPS_LIMIT);
 
     this->_width = width;
     this->_height = height;
+    this->_nextFrameTime = std::chrono::steady_clock::now();
 
     this->_isOpen = true;
 }
@@ -37,54 +40,65 @@ void arcade::SFML::close()
     if (!this->_isOpen)
         return;
     this->_window->close();
+    this->_window.reset();
+    this->_isOpen = false;
 }
 
-std::shared_ptr<arcade::Event> arcade::SFML::listen() const
+std::queue<arcade::Event> arcade::SFML::listen() const
 {
-    std::shared_ptr<arcade::Event> event = std::make_shared<arcade::Event>();
+    std::queue<arcade::Event> events;
     sf::Event sfmlEvent;
 
+    if (!this->_isOpen || !this->_window)
+        return events;
     while (this->_window->pollEvent(sfmlEvent)) {
+        arcade::Event event;
+
         if (sfmlEvent.type == sf::Event::Closed || (sfmlEvent.type == sf::Event::KeyPressed && sfmlEvent.key.code == sf::Keyboard::Q)) {
-            event->type = arcade::EventType::Quit;
-            break;
+            event.type = arcade::EventType::Quit;
+            events.push(event);
+            continue;
         }
         if (sfmlEvent.type == sf::Event::KeyPressed) {
-            event->status = true;
-            event->type = arcade::EventType::Key;
+            event.status = true;
+            event.type = arcade::EventType::Key;
             switch (sfmlEvent.key.code) {
                 case sf::Keyboard::Left:
-                    event->key = 79;
+                    event.key = 79;
                     break;
                 case sf::Keyboard::Right:
-                    event->key = 80;
+                    event.key = 80;
                     break;
                 case sf::Keyboard::Down:
-                    event->key = 81;
+                    event.key = 81;
                     break;
                 case sf::Keyboard::Up:
-                    event->key = 82;
+                    event.key = 82;
                     break;
                 case sf::Keyboard::Enter:
-                    event->key = 13;
+                    event.key = 13;
+                    break;
+                default:
+                    event.key = static_cast<char>(sfmlEvent.key.code);
                     break;
             }
+            events.push(event);
         }
     }
 
-    return event;
+    return events;
 }
 
 void arcade::SFML::clear() const
 {
-    if (!this->_isOpen)
+    if (!this->_isOpen || !this->_window)
         return;
     this->_window->clear(sf::Color::Black);
 }
 
 void arcade::SFML::update()
 {
-    if (!this->_isOpen)
+    if (!this->_isOpen || !this->_window)
         return;
     std::this_thread::sleep_until(this->_nextFrameTime);
     sf::Vector2u windowSize = this->_window->getSize();
@@ -94,49 +108,63 @@ void arcade::SFML::update()
     this->_nextFrameTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000 / FPS_LIMIT);
 }
 
-void arcade::SFML::drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor,
-    arcade::rgb color, bool fill, arcade::vector2f origin, float angle) const
+void arcade::SFML::drawLine(arcade::vector2f pos, float length, arcade::rgb color,
+    float angle) const
 {
-    sf::VertexArray array(fill ? sf::PrimitiveType::TrianglesFan : sf::PrimitiveType::LinesStrip);
+    sf::VertexArray array(sf::PrimitiveType::Lines, 2);
+    float rad = angle * static_cast<float>(M_PI) / 180.0f;
+    arcade::vector2f end = {
+        pos.x + length * std::cos(rad),
+        pos.y + length * std::sin(rad)
+    };
 
-    for (std::size_t i = 0; i < point.size(); i++) {
-        sf::Vector2f normalizedOrigin = vectorNormalize(origin, this->_width, this->_height);
-
-        sf::Vector2f pos = vectorNormalize(point[i], this->_width, this->_height);
-        pos.x -= normalizedOrigin.x;
-        pos.y -= normalizedOrigin.y;
-
-        sf::Vector2f rotatedPos;
-        rotatedPos.x = pos.x * cos(angle) - pos.y * sin(angle) + normalizedOrigin.x;
-        rotatedPos.y = pos.x * sin(angle) + pos.y * cos(angle) + normalizedOrigin.y;
-
-        sf::Vertex vertex(rotatedPos);
-
-        vertex.color = colorNormalize(color);
-        array.append(vertex);
-    }
-    if (!fill)
-        array.append(array[0]);
-
+    if (!this->_isOpen || !this->_window)
+        return;
+    array[0].position = vectorNormalize(pos, this->_width, this->_height);
+    array[0].color = colorNormalize(color);
+    array[1].position = vectorNormalize(end, this->_width, this->_height);
+    array[1].color = colorNormalize(color);
     this->_window->draw(array);
 }
 
-void arcade::SFML::drawSprite(std::string path, arcade::vector2f sheetOrigin,
-    arcade::vector2f spriteSize, float scale, arcade::vector2f origin, float angle) const
+void arcade::SFML::drawRectangle(arcade::vector2f pos, arcade::vector2f size, arcade::rgb bcolor,
+    arcade::rgb color, bool fill, float angle) const
+{
+    sf::RectangleShape rectangle;
+
+    if (!this->_isOpen || !this->_window)
+        return;
+    rectangle.setPosition(vectorNormalize(pos, this->_width, this->_height));
+    rectangle.setSize({size.x, size.y});
+    rectangle.setRotation(angle);
+    rectangle.setOutlineColor(colorNormalize(bcolor));
+    rectangle.setOutlineThickness(1.0f);
+    if (fill)
+        rectangle.setFillColor(colorNormalize(color));
+    else
+        rectangle.setFillColor(sf::Color::Transparent);
+    this->_window->draw(rectangle);
+}
+
+void arcade::SFML::drawSprite(std::string path, float scale, arcade::vector2f origin, float angle) const
 {
     sf::Texture texture;
 
+    if (!this->_isOpen || !this->_window)
+        return;
     if (!texture.loadFromFile(path))
         return;
 
     sf::Vector2f normalizedOrigin = vectorNormalize(origin, this->_width, this->_height);
-    sf::Vector2f normalizedSheetOrigin = vectorNormalize(sheetOrigin, this->_width, this->_height);
+    sf::Vector2u textureSize = texture.getSize();
+
+    normalizedOrigin.x += textureSize.x * scale / 2;
+    normalizedOrigin.y += textureSize.y * scale / 2;
 
     sf::Sprite sprite;
     sprite.setTexture(texture);
-    sprite.setTextureRect(sf::IntRect(normalizedSheetOrigin.x, normalizedSheetOrigin.y, spriteSize.x, spriteSize.y));
     sprite.setPosition(normalizedOrigin);
-    sprite.setOrigin({spriteSize.x / 2, spriteSize.y / 2});
+    sprite.setOrigin({textureSize.x / 2.0f, textureSize.y / 2.0f});
     sprite.setRotation(angle);
     sprite.setScale({scale, scale});
 
@@ -147,6 +175,9 @@ void arcade::SFML::drawText(std::string text, arcade::vector2f origin, arcade::r
     arcade::rgb fcolor, float scale, std::string font) const
 {
     sf::Font sfmlFont;
+
+    if (!this->_isOpen || !this->_window)
+        return;
     sfmlFont.loadFromFile(font);
 
     sf::Text sfmlText;

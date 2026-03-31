@@ -32,7 +32,7 @@ namespace arcade {
             GameMenu(Engine& engine);
             ~GameMenu() = default;
 
-            void update() final;
+            void update(long deltaTime) final;
             void draw() final;
 
             std::string const getSelectedGraphic() const noexcept

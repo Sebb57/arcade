@@ -12,6 +12,7 @@
 #include "GameMenu.hpp"
 #include "IGame.hpp"
 #include "IGraphic.hpp"
+#include <chrono>
 #include <memory>
 #include <string>
 
@@ -33,6 +34,7 @@ namespace arcade {
         Status _status = Status::Running;
         PendingSwitch _pendingGameSwitch = None;
         bool _pendingGraphicSwitch = false;
+        std::chrono::steady_clock::time_point _lastUpdate;
 
         std::shared_ptr<IGame> _game;
         std::shared_ptr<IGraphic> _graphic;
