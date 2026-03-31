@@ -164,14 +164,11 @@ void arcade::SDL2::drawRectangle(arcade::vector2f pos, arcade::vector2f size,
 {
     if (!this->_isOpen)
         return;
-    float rad = angle * static_cast<float>(M_PI) / 180.0f;
-    float cosA = std::cos(rad);
-    float sinA = std::sin(rad);
     SDL_FRect rect;
-    rect.x = this->_width * pos.x *cosA;
-    rect.y = this->_height * pos.y * sinA;
-    rect.w = size.x;
-    rect.h = size.y;
+    rect.x = this->_width * pos.x;
+    rect.y = this->_height * pos.y;
+    rect.w = this->_width * size.x;
+    rect.h = this->_height * size.y;
     if (fill) {
         SDL_SetRenderDrawColor(this->_renderer, color.r, color.g, color.b, 255);
         SDL_RenderFillRectF(this->_renderer, &rect);
