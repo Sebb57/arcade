@@ -6,10 +6,12 @@
 */
 
 #include "Ncurses.hpp"
+#include "colors.hpp"
 #include "constants.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <ncurses.h>
@@ -48,6 +50,67 @@ static short getColorPair(const arcade::rgb& color)
     return pairs[foreground];
 }
 
+static short getBackgroundColorPair(const arcade::rgb& color)
+{
+    static std::map<short, short> pairs;
+    static short nextPair = 10;
+    short background = rgbToNcursesColor(color);
+
+    if (pairs.find(background) != pairs.end())
+        return pairs[background];
+    init_pair(nextPair, COLOR_BLACK, background);
+    pairs[background] = nextPair;
+    nextPair += 1;
+    return pairs[background];
+}
+
+static short getBothColorPair(const arcade::rgb& color, const arcade::rgb& bcolor)
+{
+    static std::map<std::pair<short, short>, short> pairs;
+    static short nextPair = 20;
+    short foreground = rgbToNcursesColor(color);
+    short background = rgbToNcursesColor(bcolor);
+    std::pair<short, short> colorPair(foreground, background);
+
+    if (color.a == 0)
+        return getBackgroundColorPair(bcolor);
+    if (bcolor.a == 0)
+        return getColorPair(color);
+
+    if (pairs.find(colorPair) != pairs.end())
+        return pairs[colorPair];
+    init_pair(nextPair, foreground, background);
+    pairs[colorPair] = nextPair;
+    nextPair += 1;
+    return pairs[colorPair];
+}
+
+static arcade::rgb getAsciiColor(const char c)
+{
+    switch (c) {
+        case Colors::WHITE:
+            return {255, 255, 255, 255};
+        case Colors::TRANSPARENT:
+            return {0, 0, 0, 0};
+        case Colors::RED:
+            return {255, 0, 0, 255};
+        case Colors::GREEN:
+            return {0, 255, 0, 255};
+        case Colors::BLUE:
+            return {0, 0, 255, 255};
+        case Colors::YELLOW:
+            return {255, 255, 0, 255};
+        case Colors::CYAN:
+            return {0, 255, 255, 255};
+        case Colors::MAGENTA:
+            return {255, 0, 255, 255};
+        case Colors::BLACK:
+            return {0, 0, 0, 255};
+        default:
+            return {0, 0, 0, 0};
+    }
+}
+
 static int toScreenX(float x, std::size_t width)
 {
     int value = static_cast<int>(x * static_cast<float>(width));
@@ -69,6 +132,8 @@ static int toScreenY(float y, std::size_t height)
 void arcade::Ncurses::open(const std::size_t width, const std::size_t height, std::string title)
 {
     (void)title;
+    if (this->_isOpen)
+        return;
     initscr();
     cbreak();
     noecho();
@@ -79,7 +144,6 @@ void arcade::Ncurses::open(const std::size_t width, const std::size_t height, st
     use_default_colors();
     this->_width = width;
     this->_height = height;
-    this->_nextFrameTime = std::chrono::steady_clock::now();
     this->_isOpen = true;
 }
 
@@ -97,36 +161,39 @@ std::queue<arcade::Event> arcade::Ncurses::listen() const
     int key = ERR;
 
     if (!this->_isOpen)
-        return event;
-    key = getch();
-    if (key == ERR)
-        return event;
-    if (key == 'q') {
-        event->type = arcade::EventType::Quit;
-        return event;
-    }
-    event->type = arcade::EventType::Key;
-    event->status = true;
-    switch (key) {
-        case KEY_LEFT:
-            event->key = 79;
-            break;
-        case KEY_RIGHT:
-            event->key = 80;
-            break;
-        case KEY_DOWN:
-            event->key = 81;
-            break;
-        case KEY_UP:
-            event->key = 82;
-            break;
-        case '\n':
-        case KEY_ENTER:
-            event->key = 13;
-            break;
-        default:
-            event->key = static_cast<char>(key);
-            break;
+        return events;
+    while ((key = getch()) != ERR) {
+        arcade::Event event;
+
+        if (key == 'q') {
+            event.type = arcade::EventType::Quit;
+            events.push(event);
+            continue;
+        }
+        event.type = arcade::EventType::Key;
+        event.status = true;
+        switch (key) {
+            case KEY_LEFT:
+                event.key = 79;
+                break;
+            case KEY_RIGHT:
+                event.key = 80;
+                break;
+            case KEY_DOWN:
+                event.key = 81;
+                break;
+            case KEY_UP:
+                event.key = 82;
+                break;
+            case '\n':
+            case KEY_ENTER:
+                event.key = 13;
+                break;
+            default:
+                event.key = static_cast<char>(key);
+                break;
+        }
+        events.push(event);
     }
     return events;
 }
@@ -142,54 +209,107 @@ void arcade::Ncurses::update()
 {
     if (!this->_isOpen)
         return;
-    std::this_thread::sleep_until(this->_nextFrameTime);
     this->_width = COLS;
     this->_height = LINES;
     refresh();
-    this->_nextFrameTime = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000 / FPS_LIMIT);
 }
 
-void arcade::Ncurses::drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor,
-    arcade::rgb color, bool fill, arcade::vector2f origin, float angle) const
+void arcade::Ncurses::drawLine(arcade::vector2f pos, float length, arcade::rgb color,
+    float angle) const
 {
+    float rad = angle * static_cast<float>(M_PI) / 180.0f;
+    arcade::vector2f pos1 = {
+        static_cast<float>(toScreenX(pos.x, this->_width)),
+        static_cast<float>(toScreenY(pos.y, this->_height))
+    };
+    arcade::vector2f pos2 = {
+        static_cast<float>(toScreenX(pos.x + length * std::cos(rad), this->_width)),
+        static_cast<float>(toScreenY(pos.y + length * std::sin(rad), this->_height))
+    };
+    int deltaX = std::abs(static_cast<int>(pos2.x - pos1.x));
+    int deltaY = std::abs(static_cast<int>(pos2.y - pos1.y));
+    int stepX = pos1.x < pos2.x ? 1 : -1;
+    int stepY = pos1.y < pos2.y ? 1 : -1;
+    int error = deltaX - deltaY;
+    int error2 = 0;
+
+    if (!this->_isOpen)
+        return;
+    attron(COLOR_PAIR(getColorPair(color)));
+    while (true) {
+        mvaddch(static_cast<int>(pos1.y), static_cast<int>(pos1.x), '*');
+        if (pos1.x == pos2.x && pos1.y == pos2.y)
+            break;
+        error2 = error * 2;
+        if (error2 > -deltaY) {
+            error -= deltaY;
+            pos1.x += stepX;
+        }
+        if (error2 < deltaX) {
+            error += deltaX;
+            pos1.y += stepY;
+        }
+    }
+    attroff(COLOR_PAIR(getColorPair(color)));
+}
+
+void arcade::Ncurses::drawRectangle(arcade::vector2f pos, arcade::vector2f size, arcade::rgb bcolor,
+    arcade::rgb color, bool fill, float angle) const
+{
+    (void)angle;
+
     int minX = 0;
     int minY = 0;
     int maxX = 0;
     int maxY = 0;
-    short ncursesColor = rgbToNcursesColor(fill ? color : bcolor);
 
-    (void)angle;
-    if (!this->_isOpen || point.empty())
+    if (!this->_isOpen)
         return;
-    attron(COLOR_PAIR(getColorPair(fill ? color : bcolor)));
-    minX = toScreenX(point[0].x + origin.x, this->_width);
-    maxX = minX;
-    minY = toScreenY(point[0].y + origin.y, this->_height);
-    maxY = minY;
-    for (const arcade::vector2f& current : point) {
-        minX = std::min(minX, toScreenX(current.x + origin.x, this->_width));
-        maxX = std::max(maxX, toScreenX(current.x + origin.x, this->_width));
-        minY = std::min(minY, toScreenY(current.y + origin.y, this->_height));
-        maxY = std::max(maxY, toScreenY(current.y + origin.y, this->_height));
-    }
+    minX = toScreenX(pos.x, this->_width);
+    minY = toScreenY(pos.y, this->_height);
+    maxX = minX + static_cast<int>(size.x);
+    maxY = minY + static_cast<int>(size.y);
+    attron(COLOR_PAIR(getBackgroundColorPair(fill ? color : bcolor)));
     for (int y = minY; y <= maxY; ++y) {
         for (int x = minX; x <= maxX; ++x) {
             if (fill || y == minY || y == maxY || x == minX || x == maxX)
                 mvaddch(y, x, ' ');
         }
     }
-    attroff(COLOR_PAIR(getColorPair(fill ? color : bcolor)));
+    attroff(COLOR_PAIR(getBackgroundColorPair(fill ? color : bcolor)));
 }
 
-void arcade::Ncurses::drawSprite(std::string path, arcade::vector2f sheetOrigin,
-    arcade::vector2f spriteSize, float scale, arcade::vector2f origin, float angle) const
+void arcade::Ncurses::drawSprite(std::string path, float scale, arcade::vector2f origin, float angle) const
 {
-    (void)path;
-    (void)sheetOrigin;
-    (void)spriteSize;
     (void)scale;
     (void)angle;
-    this->drawText("[sprite]", origin, {255, 255, 255});
+
+    std::size_t extensionPos = path.find_last_of('.') + 1;
+    path = path.substr(0, extensionPos) + "ascii";
+
+    std::ifstream file;
+    std::string line;
+    int x = toScreenX(origin.x, this->_width);
+    int y = toScreenY(origin.y, this->_height);
+
+    file.open(path.c_str());
+    if (!file.is_open()) {
+        this->drawText("[sprite]", origin);
+        return;
+    }
+
+    while (std::getline(file, line)) {
+        for (std::size_t i = 0; i < line.size(); i += 3, x++) {
+            arcade::rgb color = getAsciiColor(line[i]);
+            arcade::rgb bcolor = getAsciiColor(line[i + 1]);
+
+            attron(COLOR_PAIR(getBothColorPair(color, bcolor)));
+            mvaddch(y, x, line[i + 2]);
+            attroff(COLOR_PAIR(getBothColorPair(color, bcolor)));
+        }
+        x -= line.size() / 3;
+        y++;
+    }
 }
 
 void arcade::Ncurses::drawText(std::string text, arcade::vector2f origin, arcade::rgb color,

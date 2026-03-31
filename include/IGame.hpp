@@ -16,7 +16,7 @@ namespace arcade {
 
     class IGame {
         public:
-            virtual void update() = 0;
+            virtual void update(long deltaTime) = 0;
             virtual void draw() = 0;
             virtual void setGraphic(std::shared_ptr<arcade::IGraphic> graphic) = 0;
 

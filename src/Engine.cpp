@@ -41,6 +41,7 @@ arcade::Engine::Engine(const std::string& graphicPath) : _graphicPath(graphicPat
         throw DynamicLibrary::NotGraphicalLibrary(graphicPath);
     this->_graphic = loadGraphic(*this, *this->_graphicLib);
     this->_game->setGraphic(this->_graphic);
+    this->_lastUpdate = std::chrono::steady_clock::now();
 }
 
 arcade::Engine::~Engine()
@@ -59,10 +60,8 @@ void arcade::Engine::startEngine()
     this->_status = Running;
     if (!this->_graphic->isOpen())
         this->_graphic->open();
-    while (this->isAlive() && this->_graphic->isOpen()) {
+    while (this->isAlive() && this->_graphic->isOpen())
         this->tick();
-        std::this_thread::sleep_for(std::chrono::milliseconds(16));
-    }
 }
 
 void arcade::Engine::stopEngine()
@@ -76,7 +75,11 @@ void arcade::Engine::tick()
 {
     if (!this->_game)
         return;
-    this->_game->update();
+    if ((this->_lastUpdate + std::chrono::milliseconds(1000 / FPS_LIMIT)) > std::chrono::steady_clock::now())
+        return;
+
+    this->_game->update((std::chrono::steady_clock::now() - this->_lastUpdate).count());
+    this->_lastUpdate = std::chrono::steady_clock::now();
     this->applyPendingSwitches();
     if (!this->_game)
         return;

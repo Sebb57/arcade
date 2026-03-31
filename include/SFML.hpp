@@ -35,11 +35,11 @@ namespace arcade {
             void clear() const final;
             void update() final;
 
-            void drawShape(std::vector<arcade::vector2f> point, arcade::rgb bcolor = {0, 0, 0, 0},
-                arcade::rgb color = {0, 0, 0, 0}, bool fill = false,
-                arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const final;
-            void drawSprite(std::string path, arcade::vector2f sheetOrigin = {0.0f, 0.0f},
-                arcade::vector2f spriteSize = {16.0f, 16.0f}, float scale = 1.0f,
+            void drawLine(arcade::vector2f pos, float length, arcade::rgb color = {0, 0, 0, 0},
+                float angle = 0.0f) const final;
+            void drawRectangle(arcade::vector2f pos, arcade::vector2f size, arcade::rgb bcolor = {0, 0, 0, 0},
+                arcade::rgb color = {0, 0, 0, 0}, bool fill = false, float angle = 0.0f) const final;
+            void drawSprite(std::string path, float scale = 1.0f,
                 arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const final;
             void drawText(std::string text, arcade::vector2f origin = {0.0f, 0.0f},
                 arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0},
