@@ -11,7 +11,7 @@
 
     #define SUCCESS 0
     #define FAILURE 84
-    #define FPS_LIMIT 60
+    #define FPS_LIMIT 30
 
     #define TYPE_GRAPHIC 0
     #define TYPE_GAME 2
