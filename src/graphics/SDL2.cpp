@@ -93,24 +93,24 @@ std::queue<arcade::Event> arcade::SDL2::listen() const
                 currentEvent.status = true;
                 switch (SDL2event.key.keysym.sym) {
                     case SDLK_LEFT:
-                        currentEvent.key = 79;
+                        currentEvent.key = ARCADE_KEY_LEFT;
                         event.push(currentEvent);
                         break;
                     case SDLK_RIGHT:
-                        currentEvent.key = 80;
+                        currentEvent.key = ARCADE_KEY_RIGHT;
                         event.push(currentEvent);
                         break;
                     case SDLK_DOWN:
-                        currentEvent.key = 81;
+                        currentEvent.key = ARCADE_KEY_DOWN;
                         event.push(currentEvent);
                         break;
                     case SDLK_UP:
-                        currentEvent.key = 82;
+                        currentEvent.key = ARCADE_KEY_UP;
                         event.push(currentEvent);
                         break;
                     case SDLK_RETURN:
                     case SDLK_KP_ENTER:
-                        currentEvent.key = 13;
+                        currentEvent.key = ARCADE_KEY_ENTER;
                         event.push(currentEvent);
                         break;
                     default:

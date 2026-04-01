@@ -174,20 +174,20 @@ std::queue<arcade::Event> arcade::Ncurses::listen() const
         event.status = true;
         switch (key) {
             case KEY_LEFT:
-                event.key = 79;
+                event.key = ARCADE_KEY_LEFT;
                 break;
             case KEY_RIGHT:
-                event.key = 80;
+                event.key = ARCADE_KEY_RIGHT;
                 break;
             case KEY_DOWN:
-                event.key = 81;
+                event.key = ARCADE_KEY_DOWN;
                 break;
             case KEY_UP:
-                event.key = 82;
+                event.key = ARCADE_KEY_UP;
                 break;
             case '\n':
             case KEY_ENTER:
-                event.key = 13;
+                event.key = ARCADE_KEY_ENTER;
                 break;
             default:
                 event.key = static_cast<char>(key);
