@@ -323,11 +323,11 @@ void arcade::Ncurses::drawText(std::string text, arcade::vector2f origin, arcade
     (void)font;
     if (!this->_isOpen)
         return;
-    attron(COLOR_PAIR(getColorPair(color)) | A_BOLD);
+    attron(COLOR_PAIR(getBothColorPair(color, fcolor)) | A_BOLD);
     x = toScreenX(origin.x, this->_width);
     y = toScreenY(origin.y, this->_height);
     mvprintw(y, x, "%s", text.c_str());
-    attroff(COLOR_PAIR(getColorPair(color)) | A_BOLD);
+    attroff(COLOR_PAIR(getBothColorPair(color, fcolor)) | A_BOLD);
 }
 
 extern "C" {
