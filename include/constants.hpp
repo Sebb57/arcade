@@ -16,4 +16,10 @@
     #define TYPE_GRAPHIC 0
     #define TYPE_GAME 2
 
+    #define ARCADE_KEY_ENTER 13
+    #define ARCADE_KEY_LEFT 79
+    #define ARCADE_KEY_RIGHT 80
+    #define ARCADE_KEY_DOWN 81
+    #define ARCADE_KEY_UP 82
+
 #endif /* CONSTANTS_HPP_ */

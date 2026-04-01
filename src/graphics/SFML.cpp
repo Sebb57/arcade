@@ -64,19 +64,19 @@ std::queue<arcade::Event> arcade::SFML::listen() const
             event.type = arcade::EventType::Key;
             switch (sfmlEvent.key.code) {
                 case sf::Keyboard::Left:
-                    event.key = 79;
+                    event.key = ARCADE_KEY_LEFT;
                     break;
                 case sf::Keyboard::Right:
-                    event.key = 80;
+                    event.key = ARCADE_KEY_RIGHT;
                     break;
                 case sf::Keyboard::Down:
-                    event.key = 81;
+                    event.key = ARCADE_KEY_DOWN;
                     break;
                 case sf::Keyboard::Up:
-                    event.key = 82;
+                    event.key = ARCADE_KEY_UP;
                     break;
                 case sf::Keyboard::Enter:
-                    event.key = 13;
+                    event.key = ARCADE_KEY_ENTER;
                     break;
                 default:
                     event.key = static_cast<char>(sfmlEvent.key.code);
