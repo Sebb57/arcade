@@ -22,7 +22,7 @@ set_target_properties(core PROPERTIES
 )
 
 add_library(arcade_menu SHARED
-    src/games/GameMenu.cpp
+    src/games/GameMenuExtern.cpp
 )
 target_include_directories(arcade_menu PUBLIC include)
 target_link_libraries(arcade_menu PRIVATE core)
@@ -60,17 +60,27 @@ target_link_libraries(arcade_sdl2 PRIVATE
     SDL2_image::SDL2_image
     SDL2_ttf::SDL2_ttf
 )
-
 set_target_properties(arcade_sdl2 PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
+
 add_library(arcade_sfml SHARED
     src/graphics/SFML.cpp
 )
 target_include_directories(arcade_sfml PUBLIC include)
 target_link_libraries(arcade_sfml PRIVATE sfml-graphics sfml-window sfml-system)
 set_target_properties(arcade_sfml PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
+
+add_library(arcade_qix SHARED
+    src/games/Qix.cpp
+)
+target_include_directories(arcade_qix PUBLIC include)
+target_link_libraries(arcade_qix PRIVATE core)
+set_target_properties(arcade_qix PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
