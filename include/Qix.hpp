@@ -55,7 +55,7 @@ class Qix : public arcade::AGame {
         public:
             void updateQix() {
                 constexpr float step = 0.01f;
-                constexpr float pi = 3.14159265358979323846f;
+                constexpr float pi = M_PI;
 
                 auto &positions = std::get<0>(_qix);
                 auto &angles    = std::get<1>(_qix);
@@ -96,9 +96,9 @@ class Qix : public arcade::AGame {
                 };
 
                 constexpr float minX = 0.1f;
-                constexpr float maxX = 0.9f;
+                constexpr float maxX = 0.8f;
                 constexpr float minY = 0.1f;
-                constexpr float maxY = 0.9f;
+                constexpr float maxY = 0.8f;
 
                 if (newPos.x < minX || newPos.x > maxX) {
                     nextAngle = 180 - nextAngle;
@@ -130,10 +130,14 @@ class Qix : public arcade::AGame {
                     };
                 }
 
-                if (newPos.x < minX) newPos.x = minX;
-                if (newPos.x > maxX) newPos.x = maxX;
-                if (newPos.y < minY) newPos.y = minY;
-                if (newPos.y > maxY) newPos.y = maxY;
+                if (newPos.x < minX)
+                    newPos.x = minX;
+                if (newPos.x > maxX)
+                    newPos.x = maxX;
+                if (newPos.y < minY)
+                    newPos.y = minY;
+                if (newPos.y > maxY)
+                    newPos.y = maxY;
 
                 positions.push(newPos);
                 angles.push(nextAngle);
