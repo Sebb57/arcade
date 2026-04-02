@@ -79,7 +79,7 @@ void arcade::Qix::draw()
             positions.front(),
             0.10f,
             colors.front(),
-            angles.front()
+            angles.front() + 90
         );
         positions.pop();
         angles.pop();
