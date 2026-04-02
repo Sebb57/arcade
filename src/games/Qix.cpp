@@ -10,6 +10,7 @@ void arcade::Qix::update(long deltaTime)
 
     if (!graphic || !graphic->isOpen())
         return;
+    this->_qix.updateQix();
     event = graphic->listen();
     if (event.empty())
         return;
@@ -45,6 +46,7 @@ void arcade::Qix::update(long deltaTime)
 
 }
 
+#include <iostream>
 void arcade::Qix::draw()
 {
     std::shared_ptr<arcade::IGraphic> graphic = this->_graphic.lock();
@@ -58,7 +60,7 @@ void arcade::Qix::draw()
     graphic->drawLine(this->_arena[1], 0.8f, {255, 255, 255}, 90);
     graphic->drawLine(this->_arena[3], 0.8f, {255, 255, 255}, 180);
 
-    //marker
+    // marker
     arcade::vector2f center = this->_markerCurrentPos;
     float r = 0.01f;
     float side = r * 1.41421356f;
@@ -70,7 +72,20 @@ void arcade::Qix::draw()
     graphic->drawLine(right, side, {255, 0, 0}, 135.f);
     graphic->drawLine(bottom, side, {255, 0, 0}, 225.f);
     graphic->drawLine(left, side, {255, 0, 0}, 315.f);
-    //update
+    // qix
+    auto [positions, angles, colors] = this->getQix();
+    while (!positions.empty() && !angles.empty() && !colors.empty()) {
+        graphic->drawLine(
+            positions.front(),
+            0.10f,
+            colors.front(),
+            angles.front()
+        );
+        positions.pop();
+        angles.pop();
+        colors.pop();
+    }
+    // update
     graphic->update();
 }
 
