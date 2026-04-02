@@ -4,12 +4,14 @@
 
 #include "AGame.hpp"
 #include <deque>
+#include <queue>
 
 namespace arcade {
     class Snake : public AGame {
         enum Direction { UP, DOWN, LEFT, RIGHT };
 
         private:
+            std::queue<arcade::Event> _pendingEvents;
             std::deque<arcade::vector2f> _body;
             arcade::vector2f _food;
             Direction _direction;
