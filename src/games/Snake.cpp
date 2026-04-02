@@ -68,15 +68,15 @@ void arcade::Snake::handleInput()
         if (event.type != arcade::EventType::Key)
             continue;
         
-        if (event.key == 's' && _direction != DOWN)
+        if (event.key == 81 && _direction != DOWN)
             _direction = DOWN;
-        if (event.key == 'z' && _direction != UP)
+        if (event.key == 82 && _direction != UP)
             _direction = UP;
-        if (event.key == 'd' && _direction != RIGHT)
+        if (event.key == 80 && _direction != RIGHT)
             _direction = RIGHT;
-        if (event.key == 'q' && _direction != LEFT)
+        if (event.key == 79 && _direction != LEFT)
             _direction = LEFT;
-        if (event.key == 'm')
+        if (event.key == 'q')
             _engine.switchToMenu();
         if (event.key == ' ')
             _engine.switchGame();
