@@ -77,10 +77,12 @@ void arcade::Qix::draw()
     while (!positions.empty() && !angles.empty() && !colors.empty()) {
         graphic->drawLine(
             positions.front(),
-            0.10f,
+            QIX_LENGHT,
             colors.front(),
             angles.front() + 90
         );
+        if (this->qixCollision(positions.front(), angles.front() + 90))
+            std::cout << "dead" << std::endl;
         positions.pop();
         angles.pop();
         colors.pop();

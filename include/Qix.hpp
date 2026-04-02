@@ -8,6 +8,8 @@
 #ifndef QIX_HPP_
     #define QIX_HPP_
 
+#define QIX_LENGHT 0.10f
+
 #include "AGame.hpp"
 #include "Engine.hpp"
 #include "IGraphic.hpp"
@@ -17,6 +19,7 @@
 #include <queue>
 #include <random>
 #include <math.h>
+#include <algorithm>
 
 namespace arcade {
 class Qix : public arcade::AGame {
@@ -28,7 +31,7 @@ class Qix : public arcade::AGame {
     std::array<arcade::vector2f, 4> _arena {{
         {0.1f, 0.1f},
         {0.9f, 0.1f},
-        {0.1f, 0.9f}, //bottom left for clarity but never used
+        {0.1f, 0.9f},
         {0.9f, 0.9f}
     }};
     arcade::vector2f _markerCurrentPos = this->_arena[0];
@@ -58,8 +61,8 @@ class Qix : public arcade::AGame {
                 constexpr float pi = M_PI;
 
                 auto &positions = std::get<0>(_qix);
-                auto &angles    = std::get<1>(_qix);
-                auto &colors    = std::get<2>(_qix);
+                auto &angles = std::get<1>(_qix);
+                auto &colors = std::get<2>(_qix);
 
                 if (positions.size() >= _qixSize) {
                     positions.pop();
@@ -151,6 +154,41 @@ class Qix : public arcade::AGame {
             }
     };
     QixEntity _qix;
+
+    float distance(arcade::vector2f a, arcade::vector2f b)
+    {
+        return std::hypot(b.x - a.x, b.y - a.y);
+    }
+
+    float pointSegmentDistance(arcade::vector2f p, arcade::vector2f a, arcade::vector2f b)
+    {
+        float abx = b.x - a.x;
+        float aby = b.y - a.y;
+        float apx = p.x - a.x;
+        float apy = p.y - a.y;
+        float abLenSq = abx * abx + aby * aby;
+
+        if (abLenSq == 0.0f)
+            return distance(p, a);
+        float t = (apx * abx + apy * aby) / abLenSq;
+        t = std::clamp(t, 0.0f, 1.0f);
+        arcade::vector2f closest = {
+            a.x + t * abx,
+            a.y + t * aby
+        };
+        return distance(p, closest);
+    }
+
+    bool qixCollision(arcade::vector2f start, float angleDeg)
+    {
+        float rad = angleDeg * 3.14159265f / 180.0f;
+
+        arcade::vector2f end = {
+            start.x + std::cos(rad) * QIX_LENGHT,
+            start.y + std::sin(rad) * QIX_LENGHT
+        };
+        return pointSegmentDistance(this->_markerCurrentPos, start, end) <= QIX_LENGHT;
+    }
 
     public:
         Qix(Engine& engine) : arcade::AGame(engine) {} 
