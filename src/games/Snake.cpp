@@ -4,6 +4,8 @@
 #include <cstdlib>
 #include <ctime>
 #include <ctime>
+#include <iostream>
+
 
 
 arcade::Snake::Snake(Engine& engine) : AGame(engine)
@@ -21,7 +23,7 @@ arcade::Snake::Snake(Engine& engine) : AGame(engine)
     float centerX = (_cols / 2) * _cellSize;
     float centerY = (_rows / 2) * _cellSize;
 
-    for (int i = 3; i >= 0; i--)
+    for (int i = 0; i <= 3; i++)
         _body.push_back({centerX - i * _cellSize, centerY});
 
     _placeFood();
@@ -51,18 +53,21 @@ void arcade::Snake::_placeFood()
 void arcade::Snake::handleInput()
 {
     std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
-    if (!g)
+    if (!g) {
         return;
+    }
 
-    std::queue<arcade::Event> events = g->listen();
+
+    std::queue<arcade::Event> events = _pendingEvents;
+    _pendingEvents = {};
 
     while (!events.empty()) {
         arcade::Event event = events.front();
         events.pop();
 
-        if (event.type != arcade::EventType::Key || !event.status)
+        if (event.type != arcade::EventType::Key)
             continue;
-
+        
         if (event.key == 's' && _direction != DOWN)
             _direction = UP;
         if (event.key == 'z' && _direction != UP)
@@ -71,7 +76,7 @@ void arcade::Snake::handleInput()
             _direction = LEFT;
         if (event.key == 'q' && _direction != LEFT)
             _direction = RIGHT;
-        if (event.key == 'w')
+        if (event.key == 'm')
             _engine.switchToMenu();
     }
 }
@@ -102,32 +107,35 @@ void arcade::Snake::move()
 void arcade::Snake::checkCollision()
 {
     arcade::vector2f head = _body.front();
-
+    
     if (head.x < 0 || head.y < 0
-        || head.x >= _cols * _cellSize
-        || head.y >= _rows * _cellSize) {
-        _alive = false;
-        return;
+    || head.x >= _cols * _cellSize
+    || head.y >= _rows * _cellSize) {
+    _alive = false;
+    return;
     }
 
     for (std::deque<arcade::vector2f>::iterator it = _body.begin() + 1; it != _body.end(); ++it) {
         if (head.x == it->x && head.y == it->y) {
             _alive = false;
             return;
-        }
     }
+}
+
+
 }
 
 void arcade::Snake::update()
 {    
     if (!_alive)
         return;
+        
+    handleInput();
 
     _timer += 1.0f / FPS_LIMIT;
 
     if (_timer >= _speed) {
         _timer = 0.0f;
-        handleInput();
         move();
         checkCollision();
     }
@@ -165,6 +173,8 @@ void arcade::Snake::draw()
         g->drawText("GAME OVER", {originX + gridW / 2.0f, originY + gridH / 2.0f}, {255,80,80,255});
 
     g->update();
+
+    _pendingEvents = g->listen();
 }
 
 extern "C" {
