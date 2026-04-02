@@ -20,11 +20,23 @@ void arcade::Qix::update(long deltaTime)
         }
         if (event.front().type == arcade::EventType::Key && event.front().status) {
             switch (event.front().key) {
-                case 79:
-                case 80:
-                case 81:
-                case 82:
-                case 13:
+                case ARCADE_KEY_LEFT:
+                    if (this->_markerCurrentPos.x > this->_arena[0].x)
+                        this->_markerCurrentPos.x -= 0.01f;
+                    break;
+                case ARCADE_KEY_RIGHT:
+                    if (this->_markerCurrentPos.x < this->_arena[1].x - 0.01f)
+                        this->_markerCurrentPos.x += 0.01f;
+                    break;
+                case ARCADE_KEY_DOWN:
+                    if (this->_markerCurrentPos.y < this->_arena[3].y - 0.01f)
+                        this->_markerCurrentPos.y += 0.01f;
+                    break;
+                case ARCADE_KEY_UP:
+                    if (this->_markerCurrentPos.y > this->_arena[0].y)
+                        this->_markerCurrentPos.y -= 0.01f;
+                    break;
+                case ARCADE_KEY_ENTER:
                 default:
                     break;
             }
@@ -40,10 +52,25 @@ void arcade::Qix::draw()
     if (!graphic || !graphic->isOpen())
         return;
     graphic->clear();
+    // arena
     graphic->drawLine(this->_arena[0], 0.8f, {255, 255, 255});
     graphic->drawLine(this->_arena[0], 0.8f, {255, 255, 255}, 90);
     graphic->drawLine(this->_arena[1], 0.8f, {255, 255, 255}, 90);
     graphic->drawLine(this->_arena[3], 0.8f, {255, 255, 255}, 180);
+
+    //marker
+    arcade::vector2f center = this->_markerCurrentPos;
+    float r = 0.01f;
+    float side = r * 1.41421356f;
+    arcade::vector2f top = { center.x, center.y - r };
+    arcade::vector2f right = { center.x + r, center.y  };
+    arcade::vector2f bottom = { center.x, center.y + r };
+    arcade::vector2f left = { center.x - r, center.y };
+    graphic->drawLine(top, side, {255, 0, 0}, 45.f);
+    graphic->drawLine(right, side, {255, 0, 0}, 135.f);
+    graphic->drawLine(bottom, side, {255, 0, 0}, 225.f);
+    graphic->drawLine(left, side, {255, 0, 0}, 315.f);
+    //update
     graphic->update();
 }
 
