@@ -69,15 +69,17 @@ void arcade::Snake::handleInput()
             continue;
         
         if (event.key == 's' && _direction != DOWN)
-            _direction = UP;
-        if (event.key == 'z' && _direction != UP)
             _direction = DOWN;
+        if (event.key == 'z' && _direction != UP)
+            _direction = UP;
         if (event.key == 'd' && _direction != RIGHT)
-            _direction = LEFT;
-        if (event.key == 'q' && _direction != LEFT)
             _direction = RIGHT;
+        if (event.key == 'q' && _direction != LEFT)
+            _direction = LEFT;
         if (event.key == 'm')
             _engine.switchToMenu();
+        if (event.key == ' ')
+            _engine.switchGame();
     }
 }
 
@@ -127,10 +129,10 @@ void arcade::Snake::checkCollision()
 
 void arcade::Snake::update()
 {    
+    handleInput();
+
     if (!_alive)
         return;
-        
-    handleInput();
 
     _timer += 1.0f / FPS_LIMIT;
 
