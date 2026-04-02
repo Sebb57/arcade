@@ -1,6 +1,8 @@
 #include "Qix.hpp"
 #include "IGraphic.hpp"
 #include "constants.hpp"
+#include <iostream>
+#include <format>
 
 void arcade::Qix::update(long deltaTime)
 {
@@ -46,7 +48,6 @@ void arcade::Qix::update(long deltaTime)
 
 }
 
-#include <iostream>
 void arcade::Qix::draw()
 {
     std::shared_ptr<arcade::IGraphic> graphic = this->_graphic.lock();
@@ -81,8 +82,11 @@ void arcade::Qix::draw()
             colors.front(),
             angles.front() + 90
         );
-        if (this->qixCollision(positions.front(), angles.front() + 90))
+        if (this->qixCollision(positions.front(), angles.front() + 90)) {
+            this->_markerCurrentPos = this->_arena[0];
+            graphic->drawText("You are dead !", {0.5f, 0.5f});
             std::cout << "dead" << std::endl;
+        }
         positions.pop();
         angles.pop();
         colors.pop();
