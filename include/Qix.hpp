@@ -21,14 +21,14 @@ class Qix : public arcade::AGame {
     int _remainingLives = 3;
     std::chrono::steady_clock _fuseTime;
     std::chrono::steady_clock _superSparxTime;
-    arcade::vector2f _markerCurrentPos = {0.0f, 0.0f};
-    arcade::vector2f _markerStartLinePos = {0.0f, 0.0f};
     std::array<arcade::vector2f, 4> _arena {{
         {0.1f, 0.1f},
         {0.9f, 0.1f},
-        {0.1f, 0.9f},
+        {0.1f, 0.9f}, //bottom left for clarity but never used
         {0.9f, 0.9f}
     }};
+    arcade::vector2f _markerCurrentPos = this->_arena[0];
+    arcade::vector2f _markerStartLinePos = this->_arena[0];
 
     public:
         Qix(Engine& engine) : arcade::AGame(engine) {} 
