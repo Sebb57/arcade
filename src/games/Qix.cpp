@@ -80,9 +80,9 @@ void arcade::Qix::draw()
             positions.front(),
             QIX_LENGHT,
             colors.front(),
-            angles.front() + 90
+            angles.front() + 60
         );
-        if (this->qixCollision(positions.front(), angles.front() + 90)) {
+        if (this->qixCollision(positions.front(), angles.front() + 60)) {
             this->_markerCurrentPos = this->_arena[0];
             graphic->drawText("You are dead !", {0.5f, 0.5f});
             std::cout << "dead" << std::endl;
