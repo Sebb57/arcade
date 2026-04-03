@@ -98,10 +98,10 @@ class Qix : public arcade::AGame {
                     lastPos.y + dy
                 };
 
-                constexpr float minX = 0.1f;
-                constexpr float maxX = 0.8f;
-                constexpr float minY = 0.1f;
-                constexpr float maxY = 0.8f;
+                constexpr float minX = 0.1f + QIX_LENGHT / 2;
+                constexpr float maxX = 0.9f - QIX_LENGHT / 2;
+                constexpr float minY = 0.1f + QIX_LENGHT / 2;
+                constexpr float maxY = 0.9f - QIX_LENGHT / 2;
 
                 if (newPos.x < minX || newPos.x > maxX) {
                     nextAngle = 180 - nextAngle;
@@ -181,13 +181,13 @@ class Qix : public arcade::AGame {
 
     bool qixCollision(arcade::vector2f start, float angleDeg)
     {
-        float rad = angleDeg * 3.14159265f / 180.0f;
+        float rad = angleDeg * M_PI / 180.0f;
 
         arcade::vector2f end = {
             start.x + std::cos(rad) * QIX_LENGHT,
             start.y + std::sin(rad) * QIX_LENGHT
         };
-        return pointSegmentDistance(this->_markerCurrentPos, start, end) <= QIX_LENGHT;
+        return pointSegmentDistance(this->_markerCurrentPos, start, end) <= QIX_LENGHT / 2;
     }
 
     public:
