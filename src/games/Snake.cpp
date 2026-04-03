@@ -76,7 +76,7 @@ void arcade::Snake::handleInput()
             _direction = RIGHT;
         if (event.key == 79 && _direction != LEFT)
             _direction = LEFT;
-        if (event.key == 'q')
+        if (event.key == 'm')
             _engine.switchToMenu();
         if (event.key == ' ')
             _engine.switchGame();
