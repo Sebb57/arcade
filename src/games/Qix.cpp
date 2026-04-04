@@ -12,7 +12,9 @@ void arcade::Qix::update(long deltaTime)
 
     if (!graphic || !graphic->isOpen())
         return;
-    this->_qix.updateQix();
+    if (!this->_dead || this->_remainingLives > 0)
+        this->_qix.updateQix();
+    this->_dead = false;
     event = graphic->listen();
     if (event.empty())
         return;
@@ -21,7 +23,7 @@ void arcade::Qix::update(long deltaTime)
             this->_engine.switchToMenu();
             return;
         }
-        if (event.front().type == arcade::EventType::Key && event.front().status) {
+        if (event.front().type == arcade::EventType::Key && event.front().status && this->_remainingLives > 0) {
             switch (event.front().key) {
                 case ARCADE_KEY_LEFT:
                     if (this->_markerCurrentPos.x > this->_arena[0].x)
@@ -45,7 +47,6 @@ void arcade::Qix::update(long deltaTime)
             }
         }
     }
-
 }
 
 void arcade::Qix::draw()
@@ -55,6 +56,11 @@ void arcade::Qix::draw()
     if (!graphic || !graphic->isOpen())
         return;
     graphic->clear();
+    if (this->_remainingLives < 0) {
+        graphic->drawText("Game over", {0.5f, 0.5f}, {255, 0, 0});
+        graphic->update();
+        return;
+    }
     // arena
     graphic->drawLine(this->_arena[0], 0.8f, {255, 255, 255});
     graphic->drawLine(this->_arena[0], 0.8f, {255, 255, 255}, 90);
@@ -83,9 +89,9 @@ void arcade::Qix::draw()
             angles.front() + 60
         );
         if (this->qixCollision(positions.front(), angles.front() + 60)) {
-            this->_markerCurrentPos = this->_arena[0];
-            graphic->drawText("You are dead !", {0.5f, 0.5f});
-            std::cout << "dead" << std::endl;
+            this->_markerCurrentPos = {100, 100};
+            this->_dead = true;
+            this->_remainingLives -= 1;
         }
         positions.pop();
         angles.pop();

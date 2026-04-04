@@ -36,6 +36,7 @@ class Qix : public arcade::AGame {
     }};
     arcade::vector2f _markerCurrentPos = this->_arena[0];
     arcade::vector2f _markerStartLinePos = this->_arena[0];
+    bool _dead = false;
 
     class QixEntity {
         class RandomAngle {
