@@ -29,6 +29,38 @@ static std::string cellToText(int value, bool revealed, bool selected, bool text
     return std::to_string(value);
 }
 
+static arcade::rgb getCellColor(int value, bool revealed, bool selected)
+{
+    if (selected)
+        return {255, 220, 90, 255};
+    if (!revealed)
+        return {180, 180, 180, 255};
+    switch (value) {
+        case MINESWEEPER_MINE_VALUE:
+            return {255, 80, 80, 255};
+        case 0:
+            return {210, 210, 210, 255};
+        case 1:
+            return {80, 160, 255, 255};
+        case 2:
+            return {80, 220, 120, 255};
+        case 3:
+            return {255, 110, 110, 255};
+        case 4:
+            return {0, 0, 200, 255};
+        case 5:
+            return {200, 0, 0, 255};
+        case 6:
+            return {90, 200, 210, 255};
+        case 7:
+            return {127, 127, 127, 255};
+        case 8:
+            return {180, 180, 180, 255};
+        default:
+            return {255, 255, 255, 255};
+    }
+}
+
 static float computeBoardScale(const arcade::IGraphic& graphic, std::size_t maxLineWidth, std::size_t lineCount)
 {
     const float usableWidth = graphic.percentageToPixelWidth(0.9);
@@ -255,7 +287,7 @@ void arcade::Minesweeper::draw()
             float x = startColumn + col * cellWidth;
             float y = startRow + row * cellHeight;
             vector2f origin = toStableOrigin(*graphic, x, y, textTerm);
-            rgb color = selected ? rgb{255, 220, 90, 255} : rgb{255, 255, 255, 255};
+            rgb color = getCellColor(this->_map[row][col], revealed, selected);
             rgb background = {0, 0, 0, 0};
 
             if (!textTerm) {
