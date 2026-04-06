@@ -9,27 +9,24 @@
 #include "Engine.hpp"
 #include "Minesweeper.hpp"
 #include <algorithm>
+#include <queue>
 #include <memory>
+#include <random>
 #include <string>
 #include <vector>
 
-static std::vector<std::string> buildBoardLines(const std::vector<std::vector<int>>& map)
+static std::string cellToText(int value, bool revealed, bool selected, bool textTerm)
 {
-    std::vector<std::string> lines;
+    (void)selected;
+    (void)textTerm;
 
-    if (map.empty())
-        return lines;
-    for (const auto& row : map) {
-        std::string rowLine;
-
-        for (std::size_t col = 0; col < row.size(); ++col) {
-            if (col > 0)
-                rowLine += " ";
-            rowLine += std::to_string(row[col]);
-        }
-        lines.push_back(rowLine);
-    }
-    return lines;
+    if (!revealed)
+        return MINESWEEPER_HIDDEN_CHAR;
+    if (value == MINESWEEPER_MINE_VALUE)
+        return MINESWEEPER_MINE_CHAR;
+    if (value == 0)
+        return MINESWEEPER_SAFE_CHAR;
+    return std::to_string(value);
 }
 
 static float computeBoardScale(const arcade::IGraphic& graphic, std::size_t maxLineWidth, std::size_t lineCount)
@@ -59,8 +56,113 @@ static arcade::vector2f toStableOrigin(const arcade::IGraphic& graphic,
 
 arcade::Minesweeper::Minesweeper(Engine& engine) : AGame(engine)
 {
-    for (std::uint16_t i = 0; i < MINESWEEPER_SIZE; i++)
-        this->_map.push_back(std::vector<int>(MINESWEEPER_SIZE, 0));
+    this->initializeMap();
+}
+
+void arcade::Minesweeper::initializeMap()
+{
+    this->_map.assign(MINESWEEPER_SIZE, std::vector<int>(MINESWEEPER_SIZE, 0));
+    this->_revealed.assign(MINESWEEPER_SIZE, std::vector<bool>(MINESWEEPER_SIZE, false));
+}
+
+bool arcade::Minesweeper::isInside(const int row, const int col) const
+{
+    return row >= 0 && col >= 0 && row < MINESWEEPER_SIZE && col < MINESWEEPER_SIZE;
+}
+
+bool arcade::Minesweeper::isProtectedCell(std::size_t row, std::size_t col, std::size_t safeRow, std::size_t safeCol) const
+{
+    int rowDistance = std::abs(static_cast<int>(row) - static_cast<int>(safeRow));
+    int colDistance = std::abs(static_cast<int>(col) - static_cast<int>(safeCol));
+
+    return rowDistance <= 1 && colDistance <= 1;
+}
+
+void arcade::Minesweeper::placeMines(std::size_t safeRow, std::size_t safeCol)
+{
+    std::vector<std::size_t> cells;
+
+    cells.reserve(MINESWEEPER_SIZE * MINESWEEPER_SIZE);
+    for (std::size_t row = 0; row < MINESWEEPER_SIZE; ++row) {
+        for (std::size_t col = 0; col < MINESWEEPER_SIZE; ++col) {
+            if (this->isProtectedCell(row, col, safeRow, safeCol))
+                continue;
+            cells.push_back(row * MINESWEEPER_SIZE + col);
+        }
+    }
+
+    static std::random_device randomDevice;
+    static std::mt19937 generator(randomDevice());
+
+    std::shuffle(cells.begin(), cells.end(), generator);
+    for (std::size_t index = 0; index < MINESWEEPER_MINE_COUNT && index < cells.size(); ++index) {
+        std::size_t value = cells[index];
+        std::size_t row = value / MINESWEEPER_SIZE;
+        std::size_t col = value % MINESWEEPER_SIZE;
+
+        this->_map[row][col] = MINESWEEPER_MINE_VALUE;
+    }
+    this->computeHints();
+}
+
+void arcade::Minesweeper::computeHints()
+{
+    for (std::size_t row = 0; row < MINESWEEPER_SIZE; ++row) {
+        for (std::size_t col = 0; col < MINESWEEPER_SIZE; ++col) {
+            if (this->_map[row][col] == MINESWEEPER_MINE_VALUE)
+                continue;
+            int count = 0;
+
+            for (int deltaRow = -1; deltaRow <= 1; ++deltaRow) {
+                for (int deltaCol = -1; deltaCol <= 1; ++deltaCol) {
+                    if (deltaRow == 0 && deltaCol == 0)
+                        continue;
+                    const int nextRow = row + deltaRow;
+                    const int nextCol = col + deltaCol;
+
+                    if (this->isInside(nextRow, nextCol) && this->_map[nextRow][nextCol] == MINESWEEPER_MINE_VALUE)
+                        count += 1;
+                }
+            }
+            this->_map[row][col] = count;
+        }
+    }
+}
+
+void arcade::Minesweeper::revealCell(std::size_t row, std::size_t col)
+{
+    std::queue<std::pair<std::size_t, std::size_t>> pending;
+
+    if (this->_revealed[row][col])
+        return;
+    pending.push({row, col});
+    while (!pending.empty()) {
+        std::pair<std::size_t, std::size_t> current = pending.front();
+        std::size_t currentRow = current.first;
+        std::size_t currentCol = current.second;
+
+        pending.pop();
+        if (this->_revealed[currentRow][currentCol])
+            continue;
+        this->_revealed[currentRow][currentCol] = true;
+        if (this->_map[currentRow][currentCol] != 0)
+            continue;
+
+        for (int deltaRow = -1; deltaRow <= 1; ++deltaRow) {
+            for (int deltaCol = -1; deltaCol <= 1; ++deltaCol) {
+                if (deltaRow == 0 && deltaCol == 0)
+                    continue;
+                int nextRow = currentRow + deltaRow;
+                int nextCol = currentCol + deltaCol;
+
+                if (!this->isInside(nextRow, nextCol))
+                    continue;
+                if (this->_revealed[nextRow][nextCol] || this->_map[nextRow][nextCol] == MINESWEEPER_MINE_VALUE)
+                    continue;
+                pending.push({nextRow, nextCol});
+            }
+        }
+    }
 }
 
 void arcade::Minesweeper::update(long deltaTime)
@@ -80,6 +182,35 @@ void arcade::Minesweeper::update(long deltaTime)
             this->_engine.switchToMenu();
             return;
         }
+        if (event.front().type != arcade::EventType::Key || !event.front().status)
+            continue;
+        switch (event.front().key) {
+            case ARCADE_KEY_LEFT:
+                if (this->_cursorCol > 0)
+                    this->_cursorCol -= 1;
+                break;
+            case ARCADE_KEY_RIGHT:
+                if (this->_cursorCol + 1 < MINESWEEPER_SIZE)
+                    this->_cursorCol += 1;
+                break;
+            case ARCADE_KEY_UP:
+                if (this->_cursorRow > 0)
+                    this->_cursorRow -= 1;
+                break;
+            case ARCADE_KEY_DOWN:
+                if (this->_cursorRow + 1 < MINESWEEPER_SIZE)
+                    this->_cursorRow += 1;
+                break;
+            case ARCADE_KEY_ENTER:
+                if (this->_firstMove) {
+                    this->placeMines(this->_cursorRow, this->_cursorCol);
+                    this->_firstMove = false;
+                }
+                this->revealCell(this->_cursorRow, this->_cursorCol);
+                break;
+            default:
+                break;
+        }
     }
 }
 
@@ -89,30 +220,24 @@ void arcade::Minesweeper::draw()
 
     if (!graphic || !graphic->isOpen())
         return;
-
-    std::vector<std::string> boardLines = buildBoardLines(this->_map);
-    if (boardLines.empty())
+    if (this->_map.empty() || this->_revealed.size() != this->_map.size())
         return;
-
-    std::size_t maxLineWidth = 0;
-    for (const std::string& line : boardLines)
-        maxLineWidth = std::max(maxLineWidth, line.size());
-
-    std::size_t lineCount = boardLines.size();
-    float scale = computeBoardScale(*graphic, maxLineWidth, lineCount);
 
     std::size_t screenWidth = graphic->percentageToPixelWidth(1.0f);
     std::size_t screenHeight = graphic->percentageToPixelHeight(1.0f);
     bool textTerm = isTextTerm(screenWidth, screenHeight);
+    std::size_t lineCount = this->_map.size();
+    std::size_t columnCount = this->_map.front().size();
 
     std::size_t drawableWidth = screenWidth - 2;
     std::size_t drawableHeight = screenHeight - 2;
 
-    float charWidth = textTerm ? 1 : 12 * scale;
-    float lineHeight = textTerm ? 1 : 24 * scale;
-
-    float boardWidth = maxLineWidth * charWidth;
-    float boardHeight = lineCount * lineHeight;
+    std::size_t maxLineWidth = textTerm ? columnCount * 2 : columnCount * 3;
+    float scale = computeBoardScale(*graphic, maxLineWidth, lineCount);
+    float cellWidth = textTerm ? 2.0f : 28.0f * scale;
+    float cellHeight = textTerm ? 1.0f : 30.0f * scale;
+    float boardWidth = columnCount * cellWidth;
+    float boardHeight = lineCount * cellHeight;
 
     float startColumn = boardWidth < drawableWidth ? (drawableWidth - boardWidth) / 2 : 0;
     float startRow = boardHeight < drawableHeight ? (drawableHeight - boardHeight) / 2 : 0;
@@ -123,12 +248,24 @@ void arcade::Minesweeper::draw()
     }
 
     graphic->clear();
-    for (std::size_t row = 0; row < boardLines.size(); ++row) {
-        const std::size_t x = startColumn;
-        const std::size_t y = startRow + row * lineHeight;
-        vector2f origin = toStableOrigin(*graphic, x, y, textTerm);
+    for (std::size_t row = 0; row < lineCount; ++row) {
+        for (std::size_t col = 0; col < columnCount; ++col) {
+            bool selected = row == this->_cursorRow && col == this->_cursorCol;
+            bool revealed = this->_revealed[row][col];
+            float x = startColumn + col * cellWidth;
+            float y = startRow + row * cellHeight;
+            vector2f origin = toStableOrigin(*graphic, x, y, textTerm);
+            rgb color = selected ? rgb{255, 220, 90, 255} : rgb{255, 255, 255, 255};
+            rgb background = {0, 0, 0, 0};
 
-        graphic->drawText(boardLines[row], origin, {255, 255, 255, 255}, {0, 0, 0, 0}, scale);
+            if (!textTerm) {
+                background = selected ? rgb{60, 60, 60, 255} : rgb{20, 20, 20, 255};
+                graphic->drawRectangle(origin, {cellWidth - 4.0f, cellHeight - 4.0f}, color, background, true);
+            }
+            graphic->drawText(cellToText(this->_map[row][col], revealed, selected, textTerm),
+                origin + (textTerm ? vector2f{0.0f, 0.0f} : vector2f{8.0f / screenWidth, 2.0f / screenHeight}),
+                color, {0, 0, 0, 0}, scale);
+        }
     }
     graphic->update();
 }
