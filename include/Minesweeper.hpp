@@ -17,6 +17,7 @@
     #define MINESWEEPER_MINE_VALUE -1
 
     #define MINESWEEPER_HIDDEN_CHAR "#"
+    #define MINESWEEPER_FLAG_CHAR "D"
     #define MINESWEEPER_MINE_CHAR "*"
     #define MINESWEEPER_SAFE_CHAR "."
 
@@ -24,6 +25,7 @@ namespace arcade {
     class Minesweeper : public AGame {
         std::vector<std::vector<int>> _map;
         std::vector<std::vector<bool>> _revealed;
+        std::vector<std::vector<bool>> _flagged;
         std::size_t _cursorRow = 0;
         std::size_t _cursorCol = 0;
         bool _firstMove = true;
@@ -32,6 +34,7 @@ namespace arcade {
         void placeMines(std::size_t safeRow, std::size_t safeCol);
         void computeHints();
         void revealCell(std::size_t row, std::size_t col);
+        void toggleFlag(std::size_t row, std::size_t col);
         bool isInside(const int row, const int col) const;
         bool isProtectedCell(std::size_t row, std::size_t col, std::size_t safeRow, std::size_t safeCol) const;
 

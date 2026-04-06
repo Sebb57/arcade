@@ -15,11 +15,13 @@
 #include <string>
 #include <vector>
 
-static std::string cellToText(int value, bool revealed, bool selected, bool textTerm)
+static std::string cellToText(int value, bool revealed, bool flagged, bool selected, bool textTerm)
 {
     (void)selected;
     (void)textTerm;
 
+    if (flagged && !revealed)
+        return MINESWEEPER_FLAG_CHAR;
     if (!revealed)
         return MINESWEEPER_HIDDEN_CHAR;
     if (value == MINESWEEPER_MINE_VALUE)
@@ -29,10 +31,12 @@ static std::string cellToText(int value, bool revealed, bool selected, bool text
     return std::to_string(value);
 }
 
-static arcade::rgb getCellColor(int value, bool revealed, bool selected)
+static arcade::rgb getCellColor(int value, bool revealed, bool flagged, bool selected)
 {
     if (selected)
         return {255, 220, 90, 255};
+    if (flagged && !revealed)
+        return {255, 90, 90, 255};
     if (!revealed)
         return {180, 180, 180, 255};
     switch (value) {
@@ -95,6 +99,7 @@ void arcade::Minesweeper::initializeMap()
 {
     this->_map.assign(MINESWEEPER_SIZE, std::vector<int>(MINESWEEPER_SIZE, 0));
     this->_revealed.assign(MINESWEEPER_SIZE, std::vector<bool>(MINESWEEPER_SIZE, false));
+    this->_flagged.assign(MINESWEEPER_SIZE, std::vector<bool>(MINESWEEPER_SIZE, false));
 }
 
 bool arcade::Minesweeper::isInside(const int row, const int col) const
@@ -165,7 +170,7 @@ void arcade::Minesweeper::revealCell(std::size_t row, std::size_t col)
 {
     std::queue<std::pair<std::size_t, std::size_t>> pending;
 
-    if (this->_revealed[row][col])
+    if (this->_revealed[row][col] || this->_flagged[row][col])
         return;
     pending.push({row, col});
     while (!pending.empty()) {
@@ -189,12 +194,20 @@ void arcade::Minesweeper::revealCell(std::size_t row, std::size_t col)
 
                 if (!this->isInside(nextRow, nextCol))
                     continue;
-                if (this->_revealed[nextRow][nextCol] || this->_map[nextRow][nextCol] == MINESWEEPER_MINE_VALUE)
+                if (this->_revealed[nextRow][nextCol] || this->_flagged[nextRow][nextCol]
+                    || this->_map[nextRow][nextCol] == MINESWEEPER_MINE_VALUE)
                     continue;
                 pending.push({nextRow, nextCol});
             }
         }
     }
+}
+
+void arcade::Minesweeper::toggleFlag(std::size_t row, std::size_t col)
+{
+    if (this->_firstMove || this->_revealed[row][col])
+        return;
+    this->_flagged[row][col] = !this->_flagged[row][col];
 }
 
 void arcade::Minesweeper::update(long deltaTime)
@@ -240,6 +253,9 @@ void arcade::Minesweeper::update(long deltaTime)
                 }
                 this->revealCell(this->_cursorRow, this->_cursorCol);
                 break;
+            case ARCADE_KEY_SPACE:
+                this->toggleFlag(this->_cursorRow, this->_cursorCol);
+                break;
             default:
                 break;
         }
@@ -284,17 +300,18 @@ void arcade::Minesweeper::draw()
         for (std::size_t col = 0; col < columnCount; ++col) {
             bool selected = row == this->_cursorRow && col == this->_cursorCol;
             bool revealed = this->_revealed[row][col];
+            bool flagged = this->_flagged[row][col];
             float x = startColumn + col * cellWidth;
             float y = startRow + row * cellHeight;
             vector2f origin = toStableOrigin(*graphic, x, y, textTerm);
-            rgb color = getCellColor(this->_map[row][col], revealed, selected);
+            rgb color = getCellColor(this->_map[row][col], revealed, flagged, selected);
             rgb background = {0, 0, 0, 0};
 
             if (!textTerm) {
                 background = selected ? rgb{60, 60, 60, 255} : rgb{20, 20, 20, 255};
                 graphic->drawRectangle(origin, {cellWidth - 4.0f, cellHeight - 4.0f}, color, background, true);
             }
-            graphic->drawText(cellToText(this->_map[row][col], revealed, selected, textTerm),
+            graphic->drawText(cellToText(this->_map[row][col], revealed, flagged, selected, textTerm),
                 origin + (textTerm ? vector2f{0.0f, 0.0f} : vector2f{8.0f / screenWidth, 2.0f / screenHeight}),
                 color, {0, 0, 0, 0}, scale);
         }

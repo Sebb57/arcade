@@ -189,6 +189,9 @@ std::queue<arcade::Event> arcade::Ncurses::listen() const
             case KEY_ENTER:
                 event.key = ARCADE_KEY_ENTER;
                 break;
+            case ' ':
+                event.key = ARCADE_KEY_SPACE;
+                break;
             default:
                 event.key = static_cast<char>(key);
                 break;
