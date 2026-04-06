@@ -12,7 +12,7 @@ DynamicLibrary::DynamicLibrary(const std::string& path) : _path(path)
 {
     this->_handle = dlopen(path.c_str(), RTLD_NOW);
     if (!this->_handle)
-        throw LibraryLoadFailed(path);
+        throw LibraryLoadFailed(path, dlerror());
 
     try {
         this->type = this->loadFunction<std::size_t (*)()>("type");
