@@ -13,12 +13,27 @@
 #include <vector>
 
     #define MINESWEEPER_SIZE 10
-    #define MINESWEEPER_CELL_SIZE 10
+    #define MINESWEEPER_MINE_COUNT 10
+    #define MINESWEEPER_MINE_VALUE -1
+
+    #define MINESWEEPER_HIDDEN_CHAR "#"
+    #define MINESWEEPER_MINE_CHAR "*"
+    #define MINESWEEPER_SAFE_CHAR "."
 
 namespace arcade {
     class Minesweeper : public AGame {
         std::vector<std::vector<int>> _map;
-        bool _hidden = true;
+        std::vector<std::vector<bool>> _revealed;
+        std::size_t _cursorRow = 0;
+        std::size_t _cursorCol = 0;
+        bool _firstMove = true;
+
+        void initializeMap();
+        void placeMines(std::size_t safeRow, std::size_t safeCol);
+        void computeHints();
+        void revealCell(std::size_t row, std::size_t col);
+        bool isInside(const int row, const int col) const;
+        bool isProtectedCell(std::size_t row, std::size_t col, std::size_t safeRow, std::size_t safeCol) const;
 
         public:
             Minesweeper(Engine& engine);
