@@ -49,6 +49,12 @@ class Qix : public arcade::AGame {
     arcade::vector2f _markerStartLinePos = {0.1f, 0.1f};
     bool _dead = false;
     bool _isDrawing = false;
+    bool _win = false;
+
+    class SparxEntity {
+        arcade::vector2f _sparxCurrentPos = {0.1f, 0.9f};
+        void drawSparx();
+    };
 
     class QixEntity {
         class RandomAngle {
