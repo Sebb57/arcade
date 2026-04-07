@@ -582,9 +582,13 @@ void arcade::Qix::update(long deltaTime)
 
     if (!graphic || !graphic->isOpen())
         return;
-    if (!this->_dead && this->_remainingLives > 0)
-        this->_qix.updateQix(this->_arena);
-    this->_dead = false;
+    if (this->_remainingArea <= 0.25f) {
+        this->_win = true;
+    } else {
+        if (!this->_dead && this->_remainingLives > 0)
+            this->_qix.updateQix(this->_arena);
+        this->_dead = false;
+    }
     event = graphic->listen();
     if (event.empty())
         return;
@@ -622,6 +626,11 @@ void arcade::Qix::draw()
     if (!graphic || !graphic->isOpen())
         return;
     graphic->clear();
+    if (this->_win) {
+        graphic->drawText("You won!", {0.5f, 0.5f}, {0, 255, 0});
+        graphic->update();
+        return;
+    }
     if (this->_remainingLives <= 0) {
         graphic->drawText("Game over", {0.5f, 0.5f}, {255, 0, 0});
         graphic->update();
