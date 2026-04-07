@@ -644,7 +644,7 @@ void arcade::Qix::draw()
 
     arcade::vector2f center = this->_markerCurrentPos;
     float r = 0.01f;
-    float side = r * M_PI;
+    float side = r * M_PI / 2;
     arcade::vector2f top = {center.x, center.y - r};
     arcade::vector2f right = {center.x + r, center.y};
     arcade::vector2f bottom = {center.x, center.y + r};
