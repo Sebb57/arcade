@@ -292,7 +292,7 @@ arcade::Qix::Qix(Engine& engine) : arcade::AGame(engine)
 
 void arcade::Qix::QixEntity::updateQix(const std::vector<arcade::vector2f>& arena)
 {
-    constexpr float step = 0.01f;
+    constexpr float step = 0.03f;
     auto& positions = std::get<0>(this->_qix);
     auto& angles = std::get<1>(this->_qix);
     auto& colors = std::get<2>(this->_qix);
@@ -666,7 +666,7 @@ void arcade::Qix::draw()
     auto [positions, angles, colors] = this->getQix();
     while (!positions.empty() && !angles.empty() && !colors.empty()) {
         graphic->drawLine(positions.front(), QIX_LENGHT, colors.front(), static_cast<float>(angles.front()));
-        if (!this->_dead && (this->qixCollision(positions.front(), static_cast<float>(angles.front())) || this->qixTrailCollision(positions.front(), static_cast<float>(angles.front()))))
+        if (!this->_dead  && this->_drawnLine.size() > 2 && (this->qixCollision(positions.front(), static_cast<float>(angles.front())) || this->qixTrailCollision(positions.front(), static_cast<float>(angles.front()))))
             this->killMarker();
         positions.pop();
         angles.pop();
