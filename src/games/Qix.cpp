@@ -10,6 +10,7 @@ namespace {
 
 constexpr float MOVE_STEP = 0.01f;
 constexpr float EPSILON = 0.0005f;
+constexpr auto INVINCIBILITY_DURATION = std::chrono::milliseconds(1500);
 
 arcade::vector2f addPoint(arcade::vector2f a, arcade::vector2f b)
 {
@@ -370,9 +371,17 @@ float closestOffsetOnPolygon(const std::vector<arcade::vector2f>& polygon, arcad
 
 void arcade::Qix::SparxEntity::placeOnArena(const std::vector<arcade::vector2f>& arena)
 {
-    if (arena.size() < 2)
+    float perimeter = polygonPerimeter(arena);
+
+    if (arena.size() < 2 || perimeter <= EPSILON)
         return;
-    this->_offset = closestOffsetOnPolygon(arena, this->_sparxCurrentPos);
+    if (this->_placed)
+        this->_offset = closestOffsetOnPolygon(arena, this->_sparxCurrentPos);
+    this->_placed = true;
+    while (this->_offset < 0.0f)
+        this->_offset += perimeter;
+    while (this->_offset >= perimeter)
+        this->_offset -= perimeter;
     this->_sparxCurrentPos = pointAtOffset(arena, this->_offset);
 }
 
@@ -382,7 +391,6 @@ void arcade::Qix::SparxEntity::tick(const std::vector<arcade::vector2f>& arena)
 
     if (arena.size() < 2 || perimeter <= EPSILON)
         return;
-    this->_offset = closestOffsetOnPolygon(arena, this->_sparxCurrentPos);
     this->_offset += this->_speed * static_cast<float>(this->_direction);
     while (this->_offset < 0.0f)
         this->_offset += perimeter;
@@ -423,6 +431,30 @@ arcade::Qix::Qix(Engine& engine) : arcade::AGame(engine)
         this->_sparxs.emplace_back(baseOffset + shift, direction);
         this->_sparxs.back().placeOnArena(this->_arena);
     }
+}
+
+bool arcade::Qix::isInvincible() const
+{
+    return std::chrono::steady_clock::now() < this->_invincibilityEnd;
+}
+
+arcade::vector2f arcade::Qix::snapPointOnArena(arcade::vector2f point) const
+{
+    arcade::vector2f bestPoint = point;
+    float bestDistance = 1000000.0f;
+
+    if (this->_arena.empty())
+        return point;
+    for (std::size_t i = 0; i < this->_arena.size(); ++i) {
+        arcade::vector2f candidate = closestPointOnSegment(point, this->_arena[i], this->_arena[(i + 1) % this->_arena.size()]);
+        float currentDistance = lengthPoint(subPoint(candidate, point));
+
+        if (currentDistance < bestDistance) {
+            bestDistance = currentDistance;
+            bestPoint = candidate;
+        }
+    }
+    return bestPoint;
 }
 
 void arcade::Qix::QixEntity::updateQix(const std::vector<arcade::vector2f>& arena)
@@ -581,11 +613,15 @@ bool arcade::Qix::isPointOnArena(arcade::vector2f point) const
 
 bool arcade::Qix::isValidMove(arcade::vector2f from, arcade::vector2f to) const
 {
-    CollisionData collision;
+    arcade::vector2f delta = subPoint(to, from);
+    CollisionData collision = firstCollision(from, to, this->_arena);
 
-    if (!this->isPointInsideArena(to))
-        return false;
-    collision = firstCollision(from, to, this->_arena);
+    for (int i = 1; i <= 8; ++i) {
+        float t = static_cast<float>(i) / 8.0f;
+        arcade::vector2f sample = addPoint(from, mulPoint(delta, t));
+        if (!this->isPointInsideArena(sample))
+            return false;
+    }
     if (!collision.hit)
         return true;
     return samePoint(collision.point, to);
@@ -604,10 +640,11 @@ void arcade::Qix::resetMarker()
 
 void arcade::Qix::killMarker()
 {
-    if (this->_dead)
+    if (this->_dead || this->isInvincible())
         return;
     this->_dead = true;
     this->_remainingLives -= 1;
+    this->_invincibilityEnd = std::chrono::steady_clock::now() + INVINCIBILITY_DURATION;
     this->resetMarker();
 }
 
@@ -623,11 +660,11 @@ void arcade::Qix::captureArea()
         return;
     }
 
-    arcade::vector2f start = this->_drawnLine.front();
-    arcade::vector2f end = this->_drawnLine.back();
-    std::vector<arcade::vector2f> boundary = augmentBoundary(this->_arena, start, end);
-    std::size_t startIndex = pointIndex(boundary, start);
-    std::size_t endIndex = pointIndex(boundary, end);
+    arcade::vector2f start = this->snapPointOnArena(this->_drawnLine.front());
+    arcade::vector2f end = this->snapPointOnArena(this->_drawnLine.back());
+    std::vector<arcade::vector2f> boundary;
+    std::size_t startIndex = 0;
+    std::size_t endIndex = 0;
     std::vector<arcade::vector2f> pathStartToEnd;
     std::vector<arcade::vector2f> pathEndToStart;
     std::vector<arcade::vector2f> firstCandidate;
@@ -636,6 +673,11 @@ void arcade::Qix::captureArea()
     float secondArea = 0.0f;
     bool firstContainsQix = false;
     bool secondContainsQix = false;
+    this->_drawnLine.front() = start;
+    this->_drawnLine.back() = end;
+    boundary = augmentBoundary(this->_arena, start, end);
+    startIndex = pointIndex(boundary, start);
+    endIndex = pointIndex(boundary, end);
 
     if (startIndex >= boundary.size() || endIndex >= boundary.size()) {
         this->resetMarker();
@@ -675,14 +717,19 @@ void arcade::Qix::moveMarker(arcade::vector2f delta)
         this->_markerCurrentPos.x + delta.x,
         this->_markerCurrentPos.y + delta.y
     };
-    if (!this->isPointInsideArena(nextPos))
-        return;
+    CollisionData collision = firstCollision(this->_markerCurrentPos, nextPos, this->_arena);
+    bool nextInside = this->isPointInsideArena(nextPos);
+    bool nextOnArena = nextInside && this->isPointOnArena(nextPos);
+
     if (!this->_isDrawing) {
-        if (this->isPointOnArena(nextPos)) {
-            this->_markerCurrentPos = nextPos;
-            this->_markerStartLinePos = nextPos;
+        if (nextOnArena) {
+            this->_markerCurrentPos = this->snapPointOnArena(nextPos);
+            this->_markerStartLinePos = this->_markerCurrentPos;
             return;
         }
+        if (!nextInside)
+            return;
+        this->_markerCurrentPos = this->snapPointOnArena(this->_markerCurrentPos);
         this->_isDrawing = true;
         this->_markerStartLinePos = this->_markerCurrentPos;
         this->_drawnLine.clear();
@@ -691,16 +738,33 @@ void arcade::Qix::moveMarker(arcade::vector2f delta)
         this->_markerCurrentPos = nextPos;
         return;
     }
+    if (!nextInside) {
+        if (!collision.hit)
+            return;
+        arcade::vector2f snapped = this->snapPointOnArena(collision.point);
+
+        if (segmentHitsTrail(this->_drawnLine, this->_markerCurrentPos, snapped)) {
+            this->killMarker();
+            return;
+        }
+        if (this->_drawnLine.empty() || !samePoint(this->_drawnLine.back(), snapped))
+            this->_drawnLine.push_back(snapped);
+        this->_markerCurrentPos = snapped;
+        this->captureArea();
+        return;
+    }
     if (!this->isValidMove(this->_markerCurrentPos, nextPos))
         return;
     if (segmentHitsTrail(this->_drawnLine, this->_markerCurrentPos, nextPos)) {
         this->killMarker();
         return;
     }
+    if (nextOnArena)
+        nextPos = this->snapPointOnArena(nextPos);
     if (this->_drawnLine.empty() || !samePoint(this->_drawnLine.back(), nextPos))
         this->_drawnLine.push_back(nextPos);
     this->_markerCurrentPos = nextPos;
-    if (this->isPointOnArena(nextPos))
+    if (nextOnArena)
         this->captureArea();
 }
 
@@ -717,7 +781,7 @@ void arcade::Qix::update(long deltaTime)
             this->_qix.updateQix(this->_arena);
         for (auto& sparx : this->_sparxs) {
             sparx.tick(this->_arena);
-            if (this->distance(sparx.getCurrentPos(), this->_markerCurrentPos) <= 0.015f)
+            if (!this->isInvincible() && this->distance(sparx.getCurrentPos(), this->_markerCurrentPos) <= 0.015f)
                 this->killMarker();
         }
         this->_dead = false;
@@ -784,23 +848,29 @@ void arcade::Qix::draw()
         graphic->drawLine(start, this->distance(start, end), {255, 255, 0}, angle);
     }
 
-    arcade::vector2f center = this->_markerCurrentPos;
-    float r = 0.01f;
-    float side = r * M_PI / 2;
-    arcade::vector2f top = {center.x, center.y - r};
-    arcade::vector2f right = {center.x + r, center.y};
-    arcade::vector2f bottom = {center.x, center.y + r};
-    arcade::vector2f left = {center.x - r, center.y};
-    graphic->drawLine(top, side, {255, 0, 0}, 45.0f);
-    graphic->drawLine(right, side, {255, 0, 0}, 135.0f);
-    graphic->drawLine(bottom, side, {255, 0, 0}, 225.0f);
-    graphic->drawLine(left, side, {255, 0, 0}, 315.0f);
+    bool showMarker = !this->isInvincible() ||
+        ((std::chrono::duration_cast<std::chrono::milliseconds>(
+            std::chrono::steady_clock::now().time_since_epoch()).count() / 120) % 2 == 0);
+
+    if (showMarker) {
+        arcade::vector2f center = this->_markerCurrentPos;
+        float r = 0.01f;
+        float side = r * M_PI / 2;
+        arcade::vector2f top = {center.x, center.y - r};
+        arcade::vector2f right = {center.x + r, center.y};
+        arcade::vector2f bottom = {center.x, center.y + r};
+        arcade::vector2f left = {center.x - r, center.y};
+        graphic->drawLine(top, side, {255, 0, 0}, 45.0f);
+        graphic->drawLine(right, side, {255, 0, 0}, 135.0f);
+        graphic->drawLine(bottom, side, {255, 0, 0}, 225.0f);
+        graphic->drawLine(left, side, {255, 0, 0}, 315.0f);
+    }
 
     auto [positions, angles, colors] = this->getQix();
     while (!positions.empty() && !angles.empty() && !colors.empty()) {
         graphic->drawLine(positions.front(), QIX_LENGHT, colors.front(), static_cast<float>(angles.front()));
-        if (!this->_dead && (this->qixCollision(positions.front(), static_cast<float>(angles.front())) || (this->_drawnLine.size() > 1 && this->qixTrailCollision(positions.front(), static_cast<float>(angles.front())))))
-            this->killMarker();
+        // if (!this->_dead && (this->qixCollision(positions.front(), static_cast<float>(angles.front())) || (this->_drawnLine.size() > 1 && this->qixTrailCollision(positions.front(), static_cast<float>(angles.front())))))
+        //     this->killMarker();
         positions.pop();
         angles.pop();
         colors.pop();
