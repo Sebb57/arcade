@@ -47,6 +47,8 @@ namespace arcade {
         void revealCell(std::size_t row, std::size_t col);
         void toggleFlag(std::size_t row, std::size_t col);
         GameState getGameState() const;
+        std::size_t countRevealedSafeCells() const;
+        int getScore() const;
         bool isInside(const int row, const int col) const;
         bool isProtectedCell(std::size_t row, std::size_t col, std::size_t safeRow, std::size_t safeCol) const;
 
