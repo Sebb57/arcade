@@ -50,12 +50,14 @@ class Qix : public arcade::AGame {
     bool _dead = false;
     bool _isDrawing = false;
     bool _win = false;
+    std::chrono::steady_clock::time_point _invincibilityEnd;
 
     class SparxEntity {
         arcade::vector2f _sparxCurrentPos = {0.9f, 0.9f};
         float _offset = 0.0f;
         float _speed = 0.004f;
         int _direction = 1;
+        bool _placed = false;
 
         public:
             SparxEntity() = default;
@@ -100,6 +102,8 @@ class Qix : public arcade::AGame {
     bool isPointInsideArena(arcade::vector2f point) const;
     bool isPointOnArena(arcade::vector2f point) const;
     bool isValidMove(arcade::vector2f from, arcade::vector2f to) const;
+    bool isInvincible() const;
+    arcade::vector2f snapPointOnArena(arcade::vector2f point) const;
     void moveMarker(arcade::vector2f delta);
     void resetMarker();
     void killMarker();
