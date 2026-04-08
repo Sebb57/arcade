@@ -15,11 +15,14 @@
     #define MINESWEEPER_SIZE 10
     #define MINESWEEPER_MINE_COUNT 10
     #define MINESWEEPER_MINE_VALUE -1
+    #define MINESWEEPER_TIME_LIMIT_SECONDS 60
 
     #define MINESWEEPER_HIDDEN_CHAR "#"
     #define MINESWEEPER_FLAG_CHAR "D"
     #define MINESWEEPER_MINE_CHAR "*"
     #define MINESWEEPER_SAFE_CHAR "."
+
+    #define NANOSECONDS_PER_SECOND 1000000000ll
 
 namespace arcade {
     class Minesweeper : public AGame {
@@ -36,6 +39,7 @@ namespace arcade {
         std::size_t _cursorCol = 0;
         bool _firstMove = true;
         GameState _gameState = GameState::PLAYING;
+        long long _remainingTimeNs = NANOSECONDS_PER_SECOND * MINESWEEPER_TIME_LIMIT_SECONDS;
 
         void initializeMap();
         void placeMines(std::size_t safeRow, std::size_t safeCol);

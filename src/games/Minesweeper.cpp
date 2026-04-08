@@ -123,6 +123,13 @@ static void drawLoseMessage(const std::shared_ptr<arcade::IGraphic>& graphic, st
     graphic->drawText(message, origin, {255, 80, 80, 255}, {0, 0, 0, 0}, scale);
 }
 
+static std::string getTimerText(long long remainingTimeNs)
+{
+    long long remainingSeconds = std::max(0ll, (remainingTimeNs + NANOSECONDS_PER_SECOND - 1) / NANOSECONDS_PER_SECOND);
+
+    return "Time left: " + std::to_string(remainingSeconds) + "s";
+}
+
 arcade::Minesweeper::Minesweeper(Engine& engine) : AGame(engine)
 {
     this->initializeMap();
@@ -265,16 +272,19 @@ arcade::Minesweeper::GameState arcade::Minesweeper::getGameState() const
 
 void arcade::Minesweeper::update(long deltaTime)
 {
-    (void) deltaTime;
-
     std::shared_ptr<arcade::IGraphic> graphic = this->_graphic.lock();
     std::queue<arcade::Event> event;
 
     if (!graphic || !graphic->isOpen())
         return;
+    if (this->_gameState == PLAYING) {
+        this->_remainingTimeNs = std::max(0ll, this->_remainingTimeNs - deltaTime);
+        if (this->_remainingTimeNs == 0) {
+            this->_gameState = LOSE;
+            return;
+        }
+    }
     event = graphic->listen();
-    if (event.empty())
-        return;
     for(; !event.empty(); event.pop()) {
         if (event.front().type == arcade::EventType::Quit) {
             this->_engine.switchToMenu();
@@ -328,7 +338,7 @@ void arcade::Minesweeper::draw()
     std::size_t screenWidth = graphic->percentageToPixelWidth(1.0f);
     std::size_t screenHeight = graphic->percentageToPixelHeight(1.0f);
     bool textTerm = isTextTerm(screenWidth, screenHeight);
-    std::size_t lineCount = this->_map.size();
+    std::size_t lineCount = this->_map.size() + 1;
     std::size_t columnCount = this->_map.front().size();
 
     std::size_t drawableWidth = screenWidth - 2;
@@ -360,13 +370,18 @@ void arcade::Minesweeper::draw()
         graphic->update();
         return;
     }
-    for (std::size_t row = 0; row < lineCount; row++) {
+    const std::string timerText = getTimerText(this->_remainingTimeNs);
+    const float timerScale = textTerm ? 1 : std::max(0.8f, scale);
+    const vector2f timerOrigin = toStableOrigin(*graphic, startColumn, startRow, textTerm);
+
+    graphic->drawText(timerText, timerOrigin, {255, 220, 90, 255}, {0, 0, 0, 0}, timerScale);
+    for (std::size_t row = 0; row < this->_map.size(); row++) {
         for (std::size_t col = 0; col < columnCount; col++) {
             bool selected = row == this->_cursorRow && col == this->_cursorCol;
             bool revealed = this->_revealed[row][col];
             bool flagged = this->_flagged[row][col];
             float x = startColumn + col * cellWidth;
-            float y = startRow + row * cellHeight;
+            float y = startRow + (row + 1) * cellHeight;
             vector2f origin = toStableOrigin(*graphic, x, y, textTerm);
             rgb color = getCellColor(this->_map[row][col], revealed, flagged, selected);
             rgb background = {0, 0, 0, 0};
