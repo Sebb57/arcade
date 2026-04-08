@@ -17,7 +17,7 @@ arcade::Centipede::Centipede(Engine& engine) : AGame(engine)
     _cell_size = 2.5f;
 }
 
-void arcade::Centipede::show_cen()
+void arcade::Centipede::show_cell()
 {
     std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
     if (!g) return;

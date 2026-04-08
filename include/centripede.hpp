@@ -32,7 +32,7 @@ namespace arcade {
             arcade::vector2f _bullet;
             std::vector<Obstacle> _obstacles;
 
-            void show_cen();
+            void show_cell();
 
         public:
             Centipede(Engine& engine);
