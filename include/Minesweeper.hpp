@@ -23,18 +23,26 @@
 
 namespace arcade {
     class Minesweeper : public AGame {
+        enum GameState {
+            PLAYING,
+            WIN,
+            LOSE
+        };
+
         std::vector<std::vector<int>> _map;
         std::vector<std::vector<bool>> _revealed;
         std::vector<std::vector<bool>> _flagged;
         std::size_t _cursorRow = 0;
         std::size_t _cursorCol = 0;
         bool _firstMove = true;
+        GameState _gameState = GameState::PLAYING;
 
         void initializeMap();
         void placeMines(std::size_t safeRow, std::size_t safeCol);
         void computeHints();
         void revealCell(std::size_t row, std::size_t col);
         void toggleFlag(std::size_t row, std::size_t col);
+        GameState getGameState() const;
         bool isInside(const int row, const int col) const;
         bool isProtectedCell(std::size_t row, std::size_t col, std::size_t safeRow, std::size_t safeCol) const;
 
