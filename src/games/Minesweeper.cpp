@@ -65,12 +65,12 @@ static arcade::rgb getCellColor(int value, bool revealed, bool flagged, bool sel
     }
 }
 
-static float computeBoardScale(const arcade::IGraphic& graphic, std::size_t maxLineWidth, std::size_t lineCount)
+static float computeBoardScale(const arcade::IGraphic& graphic, std::size_t maxLineWidth, std::size_t lineCount, bool textTerm)
 {
-    const float usableWidth = graphic.percentageToPixelWidth(0.9);
-    const float usableHeight = graphic.percentageToPixelHeight(0.9);
-    const float charWidth = 12.0f;
-    const float charHeight = 24.0f;
+    const float usableWidth = graphic.percentageToPixelWidth(textTerm ? 0.9 : 0.86);
+    const float usableHeight = graphic.percentageToPixelHeight(textTerm ? 0.9 : 0.82);
+    const float charWidth = 12;
+    const float charHeight = 24;
     const float widthScale = usableWidth / std::max(1.f, maxLineWidth * charWidth);
     const float heightScale = usableHeight / std::max(1.f, lineCount * charHeight);
 
@@ -86,7 +86,16 @@ static arcade::vector2f toStableOrigin(const arcade::IGraphic& graphic, std::siz
 {
     if (!textTerm)
         return { graphic.pixelToPercentageWidth(x), graphic.pixelToPercentageHeight(y) };
-    return { graphic.pixelToPercentageWidth(x) + 0.001f, graphic.pixelToPercentageHeight(y) + 0.001f };
+    return { graphic.pixelToPercentageWidth(x) + 0.001, graphic.pixelToPercentageHeight(y) + 0.001 };
+}
+
+static arcade::vector2f getCenteredTextOrigin(const std::shared_ptr<arcade::IGraphic>& graphic, std::size_t screenWidth, std::size_t y, const std::string& text, bool textTerm)
+{
+    if (!textTerm)
+        return {0.42, 0.55};
+    std::size_t x = screenWidth > text.size() ? (screenWidth - text.size()) / 2 : 0;
+
+    return toStableOrigin(*graphic, x, y, true);
 }
 
 static void drawWinMessage(const std::shared_ptr<arcade::IGraphic>& graphic, std::size_t screenWidth, std::size_t screenHeight, bool textTerm)
@@ -128,6 +137,11 @@ static std::string getTimerText(long long remainingTimeNs)
     long long remainingSeconds = std::max(0ll, (remainingTimeNs + NANOSECONDS_PER_SECOND - 1) / NANOSECONDS_PER_SECOND);
 
     return "Time left: " + std::to_string(remainingSeconds) + "s";
+}
+
+static std::string getScoreText(int score)
+{
+    return "Score: " + std::to_string(score);
 }
 
 arcade::Minesweeper::Minesweeper(Engine& engine) : AGame(engine)
@@ -253,21 +267,40 @@ void arcade::Minesweeper::toggleFlag(std::size_t row, std::size_t col)
 
 arcade::Minesweeper::GameState arcade::Minesweeper::getGameState() const
 {
-    std::size_t revealedSafeCells = 0;
-
     for (std::size_t row = 0; row < MINESWEEPER_SIZE; row++) {
         for (std::size_t col = 0; col < MINESWEEPER_SIZE; col++) {
             if (this->_map[row][col] == MINESWEEPER_MINE_VALUE && this->_revealed[row][col])
                 return LOSE;
-            if (this->_map[row][col] == MINESWEEPER_MINE_VALUE)
-                continue;
-            if (this->_revealed[row][col])
+        }
+    }
+    if (this->countRevealedSafeCells() == (MINESWEEPER_SIZE * MINESWEEPER_SIZE) - MINESWEEPER_MINE_COUNT)
+        return WIN;
+    return PLAYING;
+}
+
+std::size_t arcade::Minesweeper::countRevealedSafeCells() const
+{
+    std::size_t revealedSafeCells = 0;
+
+    for (std::size_t row = 0; row < MINESWEEPER_SIZE; row++) {
+        for (std::size_t col = 0; col < MINESWEEPER_SIZE; col++) {
+            if (this->_map[row][col] != MINESWEEPER_MINE_VALUE && this->_revealed[row][col])
                 revealedSafeCells += 1;
         }
     }
-    if (revealedSafeCells == (MINESWEEPER_SIZE * MINESWEEPER_SIZE) - MINESWEEPER_MINE_COUNT)
-        return WIN;
-    return PLAYING;
+    return revealedSafeCells;
+}
+
+int arcade::Minesweeper::getScore() const
+{
+    const std::size_t totalCells = MINESWEEPER_SIZE * MINESWEEPER_SIZE;
+    const std::size_t safeCells = totalCells - MINESWEEPER_MINE_COUNT;
+    const long long initialTimeNs = NANOSECONDS_PER_SECOND * MINESWEEPER_TIME_LIMIT_SECONDS;
+    const std::size_t revealedSafeCells = this->countRevealedSafeCells();
+    const int revealScore = (revealedSafeCells * 500 + safeCells / 2) / safeCells;
+    const int timeScore = this->_gameState == WIN ? (this->_remainingTimeNs * 500 + initialTimeNs / 2) / initialTimeNs : 0;
+
+    return std::clamp(revealScore + timeScore, 0, 1000);
 }
 
 void arcade::Minesweeper::update(long deltaTime)
@@ -335,53 +368,63 @@ void arcade::Minesweeper::draw()
     if (this->_map.empty() || this->_revealed.size() != this->_map.size())
         return;
 
-    std::size_t screenWidth = graphic->percentageToPixelWidth(1.0f);
-    std::size_t screenHeight = graphic->percentageToPixelHeight(1.0f);
+    std::size_t screenWidth = graphic->percentageToPixelWidth(1);
+    std::size_t screenHeight = graphic->percentageToPixelHeight(1);
     bool textTerm = isTextTerm(screenWidth, screenHeight);
-    std::size_t lineCount = this->_map.size() + 1;
+    const std::string timerText = getTimerText(this->_remainingTimeNs);
+    const std::string scoreText = getScoreText(this->getScore());
+    std::size_t lineCount = this->_map.size() + 2;
     std::size_t columnCount = this->_map.front().size();
 
     std::size_t drawableWidth = screenWidth - 2;
     std::size_t drawableHeight = screenHeight - 2;
 
-    std::size_t maxLineWidth = textTerm ? columnCount * 2 : columnCount * 3;
-    float scale = computeBoardScale(*graphic, maxLineWidth, lineCount);
-    float cellWidth = textTerm ? 2.0f : 28.0f * scale;
-    float cellHeight = textTerm ? 1.0f : 30.0f * scale;
+    std::size_t boardWidthChars = textTerm ? columnCount * 2 : columnCount * 3;
+    float scale = computeBoardScale(*graphic, boardWidthChars, lineCount, textTerm);
+    float cellWidth = textTerm ? 2 : 28 * scale;
+    float cellHeight = textTerm ? 1 : 30 * scale;
     float boardWidth = columnCount * cellWidth;
-    float boardHeight = lineCount * cellHeight;
+    float statusHeight = textTerm ? 2 * cellHeight : 1.35 * cellHeight;
+    float boardHeight = this->_map.size() * cellHeight;
 
     float startColumn = boardWidth < drawableWidth ? (drawableWidth - boardWidth) / 2 : 0;
-    float startRow = boardHeight < drawableHeight ? (drawableHeight - boardHeight) / 2 : 0;
+    float boardStartRow = boardHeight < drawableHeight ? (drawableHeight - boardHeight) / 2 : 0;
+    float startRow = boardStartRow - statusHeight;
+    const float verticalOffset = textTerm ? 0 : cellHeight * 0.75;
 
     if (textTerm) {
         startColumn += 1;
-        startRow += 1;
-    }
+        startRow = std::max(1.f, startRow + 1);
+    } else
+        startRow = std::max(8.f, startRow - verticalOffset);
 
     graphic->clear();
     if (this->_gameState == WIN) {
         drawWinMessage(graphic, screenWidth, screenHeight, textTerm);
+        graphic->drawText(scoreText, getCenteredTextOrigin(graphic, screenWidth, (screenHeight / 2) + 1, scoreText, textTerm), {255, 220, 90, 255}, {0, 0, 0, 0}, textTerm ? 1 : 1.2);
         graphic->update();
         return;
     }
     if (this->_gameState == LOSE) {
         drawLoseMessage(graphic, screenWidth, screenHeight, textTerm);
+        graphic->drawText(scoreText, getCenteredTextOrigin(graphic, screenWidth, (screenHeight / 2) + 1, scoreText, textTerm), {255, 220, 90, 255}, {0, 0, 0, 0}, textTerm ? 1 : 1.2);
         graphic->update();
         return;
     }
-    const std::string timerText = getTimerText(this->_remainingTimeNs);
-    const float timerScale = textTerm ? 1 : std::max(0.8f, scale);
-    const vector2f timerOrigin = toStableOrigin(*graphic, startColumn, startRow, textTerm);
 
-    graphic->drawText(timerText, timerOrigin, {255, 220, 90, 255}, {0, 0, 0, 0}, timerScale);
+    const float statusScale = textTerm ? 1 : std::clamp(scale * 0.58f, 0.55f, 0.9f);
+    const vector2f timerOrigin = toStableOrigin(*graphic, startColumn, startRow, textTerm);
+    const vector2f scoreOrigin = toStableOrigin(*graphic, startColumn, startRow + (textTerm ? cellHeight : cellHeight * 0.6), textTerm);
+
+    graphic->drawText(timerText, timerOrigin, {255, 220, 90, 255}, {0, 0, 0, 0}, statusScale);
+    graphic->drawText(scoreText, scoreOrigin, {120, 220, 120, 255}, {0, 0, 0, 0}, statusScale);
     for (std::size_t row = 0; row < this->_map.size(); row++) {
         for (std::size_t col = 0; col < columnCount; col++) {
             bool selected = row == this->_cursorRow && col == this->_cursorCol;
             bool revealed = this->_revealed[row][col];
             bool flagged = this->_flagged[row][col];
             float x = startColumn + col * cellWidth;
-            float y = startRow + (row + 1) * cellHeight;
+            float y = startRow + statusHeight + row * cellHeight;
             vector2f origin = toStableOrigin(*graphic, x, y, textTerm);
             rgb color = getCellColor(this->_map[row][col], revealed, flagged, selected);
             rgb background = {0, 0, 0, 0};
