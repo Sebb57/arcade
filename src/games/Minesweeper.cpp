@@ -82,12 +82,45 @@ static bool isTextTerm(std::size_t screenWidth, std::size_t screenHeight)
     return screenWidth <= 300 && screenHeight <= 100;
 }
 
-static arcade::vector2f toStableOrigin(const arcade::IGraphic& graphic,
-    std::size_t x, std::size_t y, bool textTerm)
+static arcade::vector2f toStableOrigin(const arcade::IGraphic& graphic, std::size_t x, std::size_t y, bool textTerm)
 {
     if (!textTerm)
         return { graphic.pixelToPercentageWidth(x), graphic.pixelToPercentageHeight(y) };
     return { graphic.pixelToPercentageWidth(x) + 0.001f, graphic.pixelToPercentageHeight(y) + 0.001f };
+}
+
+static void drawWinMessage(const std::shared_ptr<arcade::IGraphic>& graphic, std::size_t screenWidth, std::size_t screenHeight, bool textTerm)
+{
+    const std::string message = "You won!";
+    arcade::vector2f origin;
+    float scale = textTerm ? 1 : 2;
+
+    if (textTerm) {
+        std::size_t x = screenWidth > message.size() ? (screenWidth - message.size()) / 2 : 0;
+        std::size_t y = screenHeight / 2;
+
+        origin = toStableOrigin(*graphic, x, y, true);
+    } else {
+        origin = {0.43, 0.45};
+    }
+    graphic->drawText(message, origin, {255, 220, 90, 255}, {0, 0, 0, 0}, scale);
+}
+
+static void drawLoseMessage(const std::shared_ptr<arcade::IGraphic>& graphic, std::size_t screenWidth, std::size_t screenHeight, bool textTerm)
+{
+    const std::string message = "You lost!";
+    arcade::vector2f origin;
+    float scale = textTerm ? 1 : 2;
+
+    if (textTerm) {
+        std::size_t x = screenWidth > message.size() ? (screenWidth - message.size()) / 2 : 0;
+        std::size_t y = screenHeight / 2;
+
+        origin = toStableOrigin(*graphic, x, y, true);
+    } else {
+        origin = {0.42, 0.45};
+    }
+    graphic->drawText(message, origin, {255, 80, 80, 255}, {0, 0, 0, 0}, scale);
 }
 
 arcade::Minesweeper::Minesweeper(Engine& engine) : AGame(engine)
@@ -100,6 +133,7 @@ void arcade::Minesweeper::initializeMap()
     this->_map.assign(MINESWEEPER_SIZE, std::vector<int>(MINESWEEPER_SIZE, 0));
     this->_revealed.assign(MINESWEEPER_SIZE, std::vector<bool>(MINESWEEPER_SIZE, false));
     this->_flagged.assign(MINESWEEPER_SIZE, std::vector<bool>(MINESWEEPER_SIZE, false));
+    this->_gameState = PLAYING;
 }
 
 bool arcade::Minesweeper::isInside(const int row, const int col) const
@@ -120,8 +154,8 @@ void arcade::Minesweeper::placeMines(std::size_t safeRow, std::size_t safeCol)
     std::vector<std::size_t> cells;
 
     cells.reserve(MINESWEEPER_SIZE * MINESWEEPER_SIZE);
-    for (std::size_t row = 0; row < MINESWEEPER_SIZE; ++row) {
-        for (std::size_t col = 0; col < MINESWEEPER_SIZE; ++col) {
+    for (std::size_t row = 0; row < MINESWEEPER_SIZE; row++) {
+        for (std::size_t col = 0; col < MINESWEEPER_SIZE; col++) {
             if (this->isProtectedCell(row, col, safeRow, safeCol))
                 continue;
             cells.push_back(row * MINESWEEPER_SIZE + col);
@@ -132,7 +166,7 @@ void arcade::Minesweeper::placeMines(std::size_t safeRow, std::size_t safeCol)
     static std::mt19937 generator(randomDevice());
 
     std::shuffle(cells.begin(), cells.end(), generator);
-    for (std::size_t index = 0; index < MINESWEEPER_MINE_COUNT && index < cells.size(); ++index) {
+    for (std::size_t index = 0; index < MINESWEEPER_MINE_COUNT && index < cells.size(); index++) {
         std::size_t value = cells[index];
         std::size_t row = value / MINESWEEPER_SIZE;
         std::size_t col = value % MINESWEEPER_SIZE;
@@ -144,14 +178,14 @@ void arcade::Minesweeper::placeMines(std::size_t safeRow, std::size_t safeCol)
 
 void arcade::Minesweeper::computeHints()
 {
-    for (std::size_t row = 0; row < MINESWEEPER_SIZE; ++row) {
-        for (std::size_t col = 0; col < MINESWEEPER_SIZE; ++col) {
+    for (std::size_t row = 0; row < MINESWEEPER_SIZE; row++) {
+        for (std::size_t col = 0; col < MINESWEEPER_SIZE; col++) {
             if (this->_map[row][col] == MINESWEEPER_MINE_VALUE)
                 continue;
             int count = 0;
 
-            for (int deltaRow = -1; deltaRow <= 1; ++deltaRow) {
-                for (int deltaCol = -1; deltaCol <= 1; ++deltaCol) {
+            for (int deltaRow = -1; deltaRow <= 1; deltaRow++) {
+                for (int deltaCol = -1; deltaCol <= 1; deltaCol++) {
                     if (deltaRow == 0 && deltaCol == 0)
                         continue;
                     const int nextRow = row + deltaRow;
@@ -185,8 +219,8 @@ void arcade::Minesweeper::revealCell(std::size_t row, std::size_t col)
         if (this->_map[currentRow][currentCol] != 0)
             continue;
 
-        for (int deltaRow = -1; deltaRow <= 1; ++deltaRow) {
-            for (int deltaCol = -1; deltaCol <= 1; ++deltaCol) {
+        for (int deltaRow = -1; deltaRow <= 1; deltaRow++) {
+            for (int deltaCol = -1; deltaCol <= 1; deltaCol++) {
                 if (deltaRow == 0 && deltaCol == 0)
                     continue;
                 int nextRow = currentRow + deltaRow;
@@ -210,6 +244,25 @@ void arcade::Minesweeper::toggleFlag(std::size_t row, std::size_t col)
     this->_flagged[row][col] = !this->_flagged[row][col];
 }
 
+arcade::Minesweeper::GameState arcade::Minesweeper::getGameState() const
+{
+    std::size_t revealedSafeCells = 0;
+
+    for (std::size_t row = 0; row < MINESWEEPER_SIZE; row++) {
+        for (std::size_t col = 0; col < MINESWEEPER_SIZE; col++) {
+            if (this->_map[row][col] == MINESWEEPER_MINE_VALUE && this->_revealed[row][col])
+                return LOSE;
+            if (this->_map[row][col] == MINESWEEPER_MINE_VALUE)
+                continue;
+            if (this->_revealed[row][col])
+                revealedSafeCells += 1;
+        }
+    }
+    if (revealedSafeCells == (MINESWEEPER_SIZE * MINESWEEPER_SIZE) - MINESWEEPER_MINE_COUNT)
+        return WIN;
+    return PLAYING;
+}
+
 void arcade::Minesweeper::update(long deltaTime)
 {
     (void) deltaTime;
@@ -227,7 +280,7 @@ void arcade::Minesweeper::update(long deltaTime)
             this->_engine.switchToMenu();
             return;
         }
-        if (event.front().type != arcade::EventType::Key || !event.front().status)
+        if (this->_gameState != PLAYING || event.front().type != arcade::EventType::Key || !event.front().status)
             continue;
         switch (event.front().key) {
             case ARCADE_KEY_LEFT:
@@ -252,6 +305,7 @@ void arcade::Minesweeper::update(long deltaTime)
                     this->_firstMove = false;
                 }
                 this->revealCell(this->_cursorRow, this->_cursorCol);
+                this->_gameState = this->getGameState();
                 break;
             case ARCADE_KEY_SPACE:
                 this->toggleFlag(this->_cursorRow, this->_cursorCol);
@@ -296,8 +350,18 @@ void arcade::Minesweeper::draw()
     }
 
     graphic->clear();
-    for (std::size_t row = 0; row < lineCount; ++row) {
-        for (std::size_t col = 0; col < columnCount; ++col) {
+    if (this->_gameState == WIN) {
+        drawWinMessage(graphic, screenWidth, screenHeight, textTerm);
+        graphic->update();
+        return;
+    }
+    if (this->_gameState == LOSE) {
+        drawLoseMessage(graphic, screenWidth, screenHeight, textTerm);
+        graphic->update();
+        return;
+    }
+    for (std::size_t row = 0; row < lineCount; row++) {
+        for (std::size_t col = 0; col < columnCount; col++) {
             bool selected = row == this->_cursorRow && col == this->_cursorCol;
             bool revealed = this->_revealed[row][col];
             bool flagged = this->_flagged[row][col];
@@ -309,10 +373,10 @@ void arcade::Minesweeper::draw()
 
             if (!textTerm) {
                 background = selected ? rgb{60, 60, 60, 255} : rgb{20, 20, 20, 255};
-                graphic->drawRectangle(origin, {cellWidth - 4.0f, cellHeight - 4.0f}, color, background, true);
+                graphic->drawRectangle(origin, {cellWidth - 4, cellHeight - 4}, color, background, true);
             }
             graphic->drawText(cellToText(this->_map[row][col], revealed, flagged, selected, textTerm),
-                origin + (textTerm ? vector2f{0.0f, 0.0f} : vector2f{8.0f / screenWidth, 2.0f / screenHeight}),
+                origin + (textTerm ? vector2f{0, 0} : vector2f{8.f / screenWidth, 2.f / screenHeight}),
                 color, {0, 0, 0, 0}, scale);
         }
     }

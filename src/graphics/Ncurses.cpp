@@ -272,8 +272,8 @@ void arcade::Ncurses::drawRectangle(arcade::vector2f pos, arcade::vector2f size,
     maxX = minX + size.x;
     maxY = minY + size.y;
     attron(COLOR_PAIR(getBackgroundColorPair(fill ? color : bcolor)));
-    for (int y = minY; y <= maxY; ++y) {
-        for (int x = minX; x <= maxX; ++x) {
+    for (int y = minY; y <= maxY; y++) {
+        for (int x = minX; x <= maxX; x++) {
             if (fill || y == minY || y == maxY || x == minX || x == maxX)
                 mvaddch(y, x, ' ');
         }
