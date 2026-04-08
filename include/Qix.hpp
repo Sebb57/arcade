@@ -52,9 +52,20 @@ class Qix : public arcade::AGame {
     bool _win = false;
 
     class SparxEntity {
-        arcade::vector2f _sparxCurrentPos = {0.1f, 0.9f};
-        void drawSparx();
+        arcade::vector2f _sparxCurrentPos = {0.9f, 0.9f};
+        float _offset = 0.0f;
+        float _speed = 0.004f;
+        int _direction = 1;
+
+        public:
+            SparxEntity() = default;
+            SparxEntity(float offset, int direction, float speed = 0.004f) : _offset(offset), _speed(speed), _direction(direction) {}
+            void placeOnArena(const std::vector<arcade::vector2f>& arena);
+            void tick(const std::vector<arcade::vector2f>& arena);
+            arcade::vector2f getCurrentPos() const;
     };
+    std::vector<SparxEntity> _sparxs;
+    void refreshAreaState();
 
     class QixEntity {
         class RandomAngle {

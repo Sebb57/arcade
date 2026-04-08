@@ -1,8 +1,12 @@
 #include "Qix.hpp"
 #include "IGraphic.hpp"
 #include "constants.hpp"
+#include <csignal>
 #include <iostream>
 #include <string>
+
+
+namespace {
 
 constexpr float MOVE_STEP = 0.01f;
 constexpr float EPSILON = 0.0005f;
@@ -284,10 +288,141 @@ bool segmentHitsTrail(const std::vector<arcade::vector2f>& trail, arcade::vector
     return false;
 }
 
+float polygonPerimeter(const std::vector<arcade::vector2f>& polygon)
+{
+    float perimeter = 0.0f;
+
+    if (polygon.size() < 2)
+        return 0.0f;
+    for (std::size_t i = 0; i < polygon.size(); ++i)
+        perimeter += lengthPoint(subPoint(polygon[(i + 1) % polygon.size()], polygon[i]));
+    return perimeter;
+}
+
+arcade::vector2f closestPointOnSegment(arcade::vector2f point, arcade::vector2f a, arcade::vector2f b)
+{
+    arcade::vector2f ab = subPoint(b, a);
+    float abLenSq = dotPoint(ab, ab);
+
+    if (abLenSq <= EPSILON)
+        return a;
+    float t = dotPoint(subPoint(point, a), ab) / abLenSq;
+    t = std::clamp(t, 0.0f, 1.0f);
+    return addPoint(a, mulPoint(ab, t));
+}
+
+arcade::vector2f pointAtOffset(const std::vector<arcade::vector2f>& polygon, float offset)
+{
+    float perimeter = polygonPerimeter(polygon);
+    float walked = 0.0f;
+
+    if (polygon.empty())
+        return {0.0f, 0.0f};
+    if (polygon.size() == 1)
+        return polygon.front();
+    if (perimeter <= EPSILON)
+        return polygon.front();
+    while (offset < 0.0f)
+        offset += perimeter;
+    while (offset >= perimeter)
+        offset -= perimeter;
+    for (std::size_t i = 0; i < polygon.size(); ++i) {
+        arcade::vector2f a = polygon[i];
+        arcade::vector2f b = polygon[(i + 1) % polygon.size()];
+        arcade::vector2f ab = subPoint(b, a);
+        float edgeLen = lengthPoint(ab);
+
+        if (walked + edgeLen >= offset - EPSILON) {
+            float local = edgeLen <= EPSILON ? 0.0f : (offset - walked) / edgeLen;
+            local = std::clamp(local, 0.0f, 1.0f);
+            return addPoint(a, mulPoint(ab, local));
+        }
+        walked += edgeLen;
+    }
+    return polygon.front();
+}
+
+float closestOffsetOnPolygon(const std::vector<arcade::vector2f>& polygon, arcade::vector2f point)
+{
+    float bestDistance = 1000000.0f;
+    float bestOffset = 0.0f;
+    float walked = 0.0f;
+
+    if (polygon.size() < 2)
+        return 0.0f;
+    for (std::size_t i = 0; i < polygon.size(); ++i) {
+        arcade::vector2f a = polygon[i];
+        arcade::vector2f b = polygon[(i + 1) % polygon.size()];
+        arcade::vector2f candidate = closestPointOnSegment(point, a, b);
+        float edgeLen = lengthPoint(subPoint(b, a));
+        float localOffset = walked + lengthPoint(subPoint(candidate, a));
+        float localDistance = lengthPoint(subPoint(candidate, point));
+
+        if (localDistance < bestDistance) {
+            bestDistance = localDistance;
+            bestOffset = localOffset;
+        }
+        walked += edgeLen;
+    }
+    return bestOffset;
+}
+}
+
+void arcade::Qix::SparxEntity::placeOnArena(const std::vector<arcade::vector2f>& arena)
+{
+    if (arena.size() < 2)
+        return;
+    this->_offset = closestOffsetOnPolygon(arena, this->_sparxCurrentPos);
+    this->_sparxCurrentPos = pointAtOffset(arena, this->_offset);
+}
+
+void arcade::Qix::SparxEntity::tick(const std::vector<arcade::vector2f>& arena)
+{
+    float perimeter = polygonPerimeter(arena);
+
+    if (arena.size() < 2 || perimeter <= EPSILON)
+        return;
+    this->_offset = closestOffsetOnPolygon(arena, this->_sparxCurrentPos);
+    this->_offset += this->_speed * static_cast<float>(this->_direction);
+    while (this->_offset < 0.0f)
+        this->_offset += perimeter;
+    while (this->_offset >= perimeter)
+        this->_offset -= perimeter;
+    this->_sparxCurrentPos = pointAtOffset(arena, this->_offset);
+}
+
+arcade::vector2f arcade::Qix::SparxEntity::getCurrentPos() const
+{
+    return this->_sparxCurrentPos;
+}
+
+void arcade::Qix::refreshAreaState()
+{
+    this->_remainingArea = polygonArea(this->_arena);
+    if (this->_initialArea <= EPSILON) {
+        this->_occupiedArea = 0;
+        this->_win = false;
+        return;
+    }
+    float capturedRatio = 1.0f - (this->_remainingArea / this->_initialArea);
+    capturedRatio = std::clamp(capturedRatio, 0.0f, 1.0f);
+    this->_occupiedArea = static_cast<int>(std::round(capturedRatio * 100.0f));
+    this->_win = this->_occupiedArea >= 75;
+}
+
 arcade::Qix::Qix(Engine& engine) : arcade::AGame(engine)
 {
     this->_initialArea = polygonArea(this->_arena);
-    this->_remainingArea = this->_initialArea;
+    this->refreshAreaState();
+    float perimeter = polygonPerimeter(this->_arena);
+    float baseOffset = perimeter * 0.5f;
+    float spacing = 0.05f;
+    for (int i = 0; i < this->_sparxsNumber; ++i) {
+        float shift = (static_cast<float>(i) - (static_cast<float>(this->_sparxsNumber - 1) / 2.0f)) * spacing;
+        int direction = (i % 2 == 0) ? 1 : -1;
+        this->_sparxs.emplace_back(baseOffset + shift, direction);
+        this->_sparxs.back().placeOnArena(this->_arena);
+    }
 }
 
 void arcade::Qix::QixEntity::updateQix(const std::vector<arcade::vector2f>& arena)
@@ -521,18 +656,13 @@ void arcade::Qix::captureArea()
     }
     if (firstContainsQix == secondContainsQix)
         firstContainsQix = firstArea >= secondArea;
-    if (firstContainsQix) {
+    if (firstContainsQix)
         this->_arena = firstCandidate;
-        this->_remainingArea = std::max(0.0f, this->_remainingArea - secondArea);
-    } else {
+    else
         this->_arena = secondCandidate;
-        this->_remainingArea = std::max(0.0f, this->_remainingArea - firstArea);
-    }
-    if (this->_initialArea > 0.0f) {
-        float ratio = (this->_initialArea - this->_remainingArea) / this->_initialArea;
-
-        this->_occupiedArea = static_cast<int>(std::round(std::clamp(ratio, 0.0f, 1.0f) * 100.0f));
-    }
+    this->refreshAreaState();
+    for (auto& sparx : this->_sparxs)
+        sparx.placeOnArena(this->_arena);
     this->_markerCurrentPos = end;
     this->_markerStartLinePos = end;
     this->_drawnLine.clear();
@@ -582,11 +712,14 @@ void arcade::Qix::update(long deltaTime)
 
     if (!graphic || !graphic->isOpen())
         return;
-    if (this->_remainingArea <= 0.25f) {
-        this->_win = true;
-    } else {
-        if (!this->_dead && this->_remainingLives > 0)
+    if (!this->_win && this->_remainingLives > 0) {
+        if (!this->_dead)
             this->_qix.updateQix(this->_arena);
+        for (auto& sparx : this->_sparxs) {
+            sparx.tick(this->_arena);
+            if (this->distance(sparx.getCurrentPos(), this->_markerCurrentPos) <= 0.015f)
+                this->killMarker();
+        }
         this->_dead = false;
     }
     event = graphic->listen();
@@ -597,7 +730,7 @@ void arcade::Qix::update(long deltaTime)
             this->_engine.switchToMenu();
             return;
         }
-        if (event.front().type == arcade::EventType::Key && event.front().status && this->_remainingLives > 0) {
+        if (!this->_win && event.front().type == arcade::EventType::Key && event.front().status && this->_remainingLives > 0) {
             switch (event.front().key) {
                 case ARCADE_KEY_LEFT:
                     this->moveMarker({-MOVE_STEP, 0.0f});
@@ -666,11 +799,18 @@ void arcade::Qix::draw()
     auto [positions, angles, colors] = this->getQix();
     while (!positions.empty() && !angles.empty() && !colors.empty()) {
         graphic->drawLine(positions.front(), QIX_LENGHT, colors.front(), static_cast<float>(angles.front()));
-        if (!this->_dead  && this->_drawnLine.size() > 2 && (this->qixCollision(positions.front(), static_cast<float>(angles.front())) || this->qixTrailCollision(positions.front(), static_cast<float>(angles.front()))))
-            this->killMarker();
+        // if (!this->_dead && (this->qixCollision(positions.front(), static_cast<float>(angles.front())) || (this->_drawnLine.size() > 1 && this->qixTrailCollision(positions.front(), static_cast<float>(angles.front())))))
+        //     this->killMarker();
         positions.pop();
         angles.pop();
         colors.pop();
+    }
+    for (const auto& sparx : this->_sparxs) {
+        arcade::vector2f pos = sparx.getCurrentPos();
+        float s = 0.007f;
+        float len = s * 2.0f * 1.4f;
+        graphic->drawLine({pos.x - s, pos.y - s}, len, {255, 128, 0}, 45.0f);
+        graphic->drawLine({pos.x + s, pos.y - s}, len, {255, 128, 0}, 135.0f);
     }
     graphic->drawText("Area: " + std::to_string(this->_occupiedArea) + "%", {0.10f, 0.03f}, {255, 255, 255});
     graphic->drawText("Lives: " + std::to_string(std::max(this->_remainingLives, 0)), {0.78f, 0.03f}, {255, 255, 255});
