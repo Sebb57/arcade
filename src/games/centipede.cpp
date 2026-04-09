@@ -50,3 +50,15 @@ void arcade::Centipede::draw()
 {
     show_cell();
 }
+
+extern "C" {
+    __attribute__((visibility("default"))) arcade::IGame* factory(arcade::Engine& engine)
+    {
+        return new arcade::Centipede(engine);
+    }
+
+    __attribute__((visibility("default"))) std::size_t type()
+    {
+        return TYPE_GAME;
+    }
+}
