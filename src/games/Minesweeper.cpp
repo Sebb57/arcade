@@ -115,23 +115,6 @@ static void drawWinMessage(const std::shared_ptr<arcade::IGraphic>& graphic, std
     graphic->drawText(message, origin, {255, 220, 90, 255}, {0, 0, 0, 0}, scale);
 }
 
-static void drawLoseMessage(const std::shared_ptr<arcade::IGraphic>& graphic, std::size_t screenWidth, std::size_t screenHeight, bool textTerm)
-{
-    const std::string message = "You lost!";
-    arcade::vector2f origin;
-    float scale = textTerm ? 1 : 2;
-
-    if (textTerm) {
-        std::size_t x = screenWidth > message.size() ? (screenWidth - message.size()) / 2 : 0;
-        std::size_t y = screenHeight / 2;
-
-        origin = toStableOrigin(*graphic, x, y, true);
-    } else {
-        origin = {0.42, 0.45};
-    }
-    graphic->drawText(message, origin, {255, 80, 80, 255}, {0, 0, 0, 0}, scale);
-}
-
 static std::string getTimerText(long long remainingTimeNs)
 {
     long long remainingSeconds = std::max(0ll, (remainingTimeNs + NANOSECONDS_PER_SECOND - 1) / NANOSECONDS_PER_SECOND);
@@ -422,12 +405,6 @@ void arcade::Minesweeper::draw()
         graphic->update();
         return;
     }
-    if (this->_gameState == LOSE) {
-        drawLoseMessage(graphic, screenWidth, screenHeight, textTerm);
-        graphic->drawText(scoreText, getCenteredTextOrigin(graphic, screenWidth, (screenHeight / 2) + 1, scoreText, textTerm), {255, 220, 90, 255}, {0, 0, 0, 0}, textTerm ? 1 : 1.2);
-        graphic->update();
-        return;
-    }
 
     const float statusScale = textTerm ? 1 : std::clamp(scale * 0.58f, 0.55f, 0.9f);
     const vector2f timerOrigin = toStableOrigin(*graphic, startColumn, startRow, textTerm);
@@ -439,9 +416,10 @@ void arcade::Minesweeper::draw()
     graphic->drawText(remainingMinesText, remainingMinesOrigin, {255, 120, 120, 255}, {0, 0, 0, 0}, statusScale);
     for (std::size_t row = 0; row < this->_map.size(); row++) {
         for (std::size_t col = 0; col < columnCount; col++) {
-            bool selected = row == this->_cursorRow && col == this->_cursorCol;
-            bool revealed = this->_revealed[row][col];
-            bool flagged = this->_flagged[row][col];
+            const bool selected = row == this->_cursorRow && col == this->_cursorCol;
+            const bool isMine = this->_map[row][col] == MINESWEEPER_MINE_VALUE;
+            const bool revealed = this->_revealed[row][col] || (this->_gameState == LOSE && isMine);
+            const bool flagged = this->_flagged[row][col] && !(this->_gameState == LOSE && isMine);
             float x = startColumn + col * cellWidth;
             float y = startRow + statusHeight + row * cellHeight;
             vector2f origin = toStableOrigin(*graphic, x, y, textTerm);
