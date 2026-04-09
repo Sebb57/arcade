@@ -80,3 +80,14 @@ target_link_libraries(${PROJECT_NAME} PRIVATE core)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
 )
+
+add_library(arcade_centipede SHARED
+    src/games/Centipede.cpp
+)
+target_include_directories(arcade_centipede PUBLIC include)
+target_link_libraries(arcade_centipede PRIVATE core)
+target_link_options(arcade_centipede PRIVATE -Wl,--allow-multiple-definition)
+set_target_properties(arcade_centipede PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
