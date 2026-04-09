@@ -45,3 +45,8 @@ void arcade::Centipede::update()
     _timer += 1.0f / FPS_LIMIT;
 
 }
+
+void arcade::Centipede::draw()
+{
+    show_cell();
+}
