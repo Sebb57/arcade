@@ -37,9 +37,9 @@ void arcade::Centipede::handleInput()
         if (event.type != arcade::EventType::Key)
             continue;
         if (event.key == 79)
-            _player.x += _cell_size;
-        if (event.key == 80)
             _player.x -= _cell_size;
+        if (event.key == 80)
+            _player.x += _cell_size;
     }
 }
 
