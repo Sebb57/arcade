@@ -34,6 +34,7 @@ namespace arcade {
 
             void show_cell();
             void draw_player();
+            void handleInput();
 
         public:
             Centipede(Engine& engine);

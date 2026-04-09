@@ -19,6 +19,30 @@ arcade::Centipede::Centipede(Engine& engine) : AGame(engine)
     _player.y = (_rows * 0.9f) * _cell_size;
 }
 
+void arcade::Centipede::handleInput()
+{
+    std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
+    if (!g) {
+        return;
+    }
+
+
+    std::queue<arcade::Event> events = _pendingEvents;
+    _pendingEvents = {};
+
+    while (!events.empty()) {
+        arcade::Event event = events.front();
+        events.pop();
+
+        if (event.type != arcade::EventType::Key)
+            continue;
+        if (event.key == 79)
+            _player.x += _cell_size;
+        if (event.key == 80)
+            _player.x -= _cell_size;
+    }
+}
+
 void arcade::Centipede::show_cell()
 {
     std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
@@ -41,6 +65,9 @@ void arcade::Centipede::draw_player()
 {
     std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
 
+    if (!g)
+        return;
+
     float gridW = _cols * _cell_size / 100.0f;
     float gridH = _rows * _cell_size / 100.0f;
     float originX = (1.0f - gridW) / 2.0f;
@@ -58,6 +85,8 @@ void arcade::Centipede::update(long deltaTime)
         return;
 
     _timer += 1.0f / FPS_LIMIT;
+
+    handleInput();
 
 }
 
