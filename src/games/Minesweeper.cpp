@@ -86,7 +86,7 @@ static arcade::vector2f toStableOrigin(const arcade::IGraphic& graphic, std::siz
 {
     if (!textTerm)
         return { graphic.pixelToPercentageWidth(x), graphic.pixelToPercentageHeight(y) };
-    return { graphic.pixelToPercentageWidth(x) + 0.001, graphic.pixelToPercentageHeight(y) + 0.001 };
+    return { graphic.pixelToPercentageWidth(x) + 0.001f, graphic.pixelToPercentageHeight(y) + 0.001f };
 }
 
 static arcade::vector2f getCenteredTextOrigin(const std::shared_ptr<arcade::IGraphic>& graphic, std::size_t screenWidth, std::size_t y, const std::string& text, bool textTerm)
@@ -142,6 +142,13 @@ static std::string getTimerText(long long remainingTimeNs)
 static std::string getScoreText(int score)
 {
     return "Score: " + std::to_string(score);
+}
+
+static std::string getRemainingMinesText(std::size_t flaggedCount)
+{
+    const int remainingMines = static_cast<int>(MINESWEEPER_MINE_COUNT) - static_cast<int>(flaggedCount);
+
+    return "Mines left: " + std::to_string(remainingMines);
 }
 
 arcade::Minesweeper::Minesweeper(Engine& engine) : AGame(engine)
@@ -291,6 +298,15 @@ std::size_t arcade::Minesweeper::countRevealedSafeCells() const
     return revealedSafeCells;
 }
 
+std::size_t arcade::Minesweeper::countFlaggedCells() const
+{
+    std::size_t flaggedCells = 0;
+
+    for (const auto& row : this->_flagged)
+        flaggedCells += std::count(row.begin(), row.end(), true);
+    return flaggedCells;
+}
+
 int arcade::Minesweeper::getScore() const
 {
     const std::size_t totalCells = MINESWEEPER_SIZE * MINESWEEPER_SIZE;
@@ -373,7 +389,8 @@ void arcade::Minesweeper::draw()
     bool textTerm = isTextTerm(screenWidth, screenHeight);
     const std::string timerText = getTimerText(this->_remainingTimeNs);
     const std::string scoreText = getScoreText(this->getScore());
-    std::size_t lineCount = this->_map.size() + 2;
+    const std::string remainingMinesText = getRemainingMinesText(this->countFlaggedCells());
+    std::size_t lineCount = this->_map.size() + 3;
     std::size_t columnCount = this->_map.front().size();
 
     std::size_t drawableWidth = screenWidth - 2;
@@ -384,7 +401,7 @@ void arcade::Minesweeper::draw()
     float cellWidth = textTerm ? 2 : 28 * scale;
     float cellHeight = textTerm ? 1 : 30 * scale;
     float boardWidth = columnCount * cellWidth;
-    float statusHeight = textTerm ? 2 * cellHeight : 1.35 * cellHeight;
+    float statusHeight = textTerm ? 3 * cellHeight : 1.95 * cellHeight;
     float boardHeight = this->_map.size() * cellHeight;
 
     float startColumn = boardWidth < drawableWidth ? (drawableWidth - boardWidth) / 2 : 0;
@@ -415,9 +432,11 @@ void arcade::Minesweeper::draw()
     const float statusScale = textTerm ? 1 : std::clamp(scale * 0.58f, 0.55f, 0.9f);
     const vector2f timerOrigin = toStableOrigin(*graphic, startColumn, startRow, textTerm);
     const vector2f scoreOrigin = toStableOrigin(*graphic, startColumn, startRow + (textTerm ? cellHeight : cellHeight * 0.6), textTerm);
+    const vector2f remainingMinesOrigin = toStableOrigin(*graphic, startColumn, startRow + (textTerm ? 2 * cellHeight : cellHeight * 1.2), textTerm);
 
     graphic->drawText(timerText, timerOrigin, {255, 220, 90, 255}, {0, 0, 0, 0}, statusScale);
     graphic->drawText(scoreText, scoreOrigin, {120, 220, 120, 255}, {0, 0, 0, 0}, statusScale);
+    graphic->drawText(remainingMinesText, remainingMinesOrigin, {255, 120, 120, 255}, {0, 0, 0, 0}, statusScale);
     for (std::size_t row = 0; row < this->_map.size(); row++) {
         for (std::size_t col = 0; col < columnCount; col++) {
             bool selected = row == this->_cursorRow && col == this->_cursorCol;
