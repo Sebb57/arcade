@@ -36,3 +36,12 @@ void arcade::Centipede::show_cell()
     
     g->update();
 }
+
+void arcade::Centipede::update()
+{    
+    if (!_alive)
+        return;
+
+    _timer += 1.0f / FPS_LIMIT;
+
+}
