@@ -113,7 +113,7 @@ static arcade::rgb getAsciiColor(const char c)
 
 static int toScreenX(float x, std::size_t width)
 {
-    int value = static_cast<int>(x * static_cast<float>(width));
+    int value = x * width;
 
     if (value < 0)
         return 0;
@@ -122,7 +122,7 @@ static int toScreenX(float x, std::size_t width)
 
 static int toScreenY(float y, std::size_t height)
 {
-    int value = static_cast<int>(y * static_cast<float>(height));
+    int value = y * height;
 
     if (value < 0)
         return 0;
@@ -189,6 +189,9 @@ std::queue<arcade::Event> arcade::Ncurses::listen() const
             case KEY_ENTER:
                 event.key = ARCADE_KEY_ENTER;
                 break;
+            case ' ':
+                event.key = ARCADE_KEY_SPACE;
+                break;
             default:
                 event.key = static_cast<char>(key);
                 break;
@@ -214,10 +217,9 @@ void arcade::Ncurses::update()
     refresh();
 }
 
-void arcade::Ncurses::drawLine(arcade::vector2f pos, float length, arcade::rgb color,
-    float angle) const
+void arcade::Ncurses::drawLine(arcade::vector2f pos, float length, arcade::rgb color, float angle) const
 {
-    float rad = angle * static_cast<float>(M_PI) / 180.0f;
+    float rad = angle * M_PI / 180;
     arcade::vector2f pos1 = {
         static_cast<float>(toScreenX(pos.x, this->_width)),
         static_cast<float>(toScreenY(pos.y, this->_height))
@@ -226,8 +228,8 @@ void arcade::Ncurses::drawLine(arcade::vector2f pos, float length, arcade::rgb c
         static_cast<float>(toScreenX(pos.x + length * std::cos(rad), this->_width)),
         static_cast<float>(toScreenY(pos.y + length * std::sin(rad), this->_height))
     };
-    int deltaX = std::abs(static_cast<int>(pos2.x - pos1.x));
-    int deltaY = std::abs(static_cast<int>(pos2.y - pos1.y));
+    int deltaX = std::abs(pos2.x - pos1.x);
+    int deltaY = std::abs(pos2.y - pos1.y);
     int stepX = pos1.x < pos2.x ? 1 : -1;
     int stepY = pos1.y < pos2.y ? 1 : -1;
     int error = deltaX - deltaY;
@@ -237,7 +239,7 @@ void arcade::Ncurses::drawLine(arcade::vector2f pos, float length, arcade::rgb c
         return;
     attron(COLOR_PAIR(getColorPair(color)));
     while (true) {
-        mvaddch(static_cast<int>(pos1.y), static_cast<int>(pos1.x), '*');
+        mvaddch(pos1.y, pos1.x, '*');
         if (pos1.x == pos2.x && pos1.y == pos2.y)
             break;
         error2 = error * 2;
@@ -267,11 +269,11 @@ void arcade::Ncurses::drawRectangle(arcade::vector2f pos, arcade::vector2f size,
         return;
     minX = toScreenX(pos.x, this->_width);
     minY = toScreenY(pos.y, this->_height);
-    maxX = minX + static_cast<int>(size.x);
-    maxY = minY + static_cast<int>(size.y);
+    maxX = minX + size.x;
+    maxY = minY + size.y;
     attron(COLOR_PAIR(getBackgroundColorPair(fill ? color : bcolor)));
-    for (int y = minY; y <= maxY; ++y) {
-        for (int x = minX; x <= maxX; ++x) {
+    for (int y = minY; y <= maxY; y++) {
+        for (int x = minX; x <= maxX; x++) {
             if (fill || y == minY || y == maxY || x == minX || x == maxX)
                 mvaddch(y, x, ' ');
         }
@@ -315,12 +317,13 @@ void arcade::Ncurses::drawSprite(std::string path, float scale, arcade::vector2f
 void arcade::Ncurses::drawText(std::string text, arcade::vector2f origin, arcade::rgb color,
     arcade::rgb fcolor, float scale, std::string font) const
 {
-    int x = 0;
-    int y = 0;
-
     (void)fcolor;
     (void)scale;
     (void)font;
+
+    int x = 0;
+    int y = 0;
+
     if (!this->_isOpen)
         return;
     attron(COLOR_PAIR(getBothColorPair(color, fcolor)) | A_BOLD);
