@@ -40,6 +40,10 @@ void arcade::Centipede::handleInput()
             _player.x -= _cell_size;
         if (event.key == 80)
             _player.x += _cell_size;
+        if (event.key == 81)
+            _player.y += _cell_size;
+        if (event.key == 82)
+            _player.y -= _cell_size;
         if (event.key == 'm')
             _engine.switchToMenu();
     }
@@ -47,6 +51,10 @@ void arcade::Centipede::handleInput()
         _player.x = 0;
     if (_player.x > (_cols - 1) * _cell_size)
         _player.x = (_cols - 1) * _cell_size;
+    if (_player.y < _rows * 0.8f * _cell_size)
+        _player.y = _rows * 0.8f * _cell_size;
+    if (_player.y > (_rows - 1) * _cell_size)
+        _player.y = (_rows - 1) * _cell_size;
 }
 
 void arcade::Centipede::show_cell()
