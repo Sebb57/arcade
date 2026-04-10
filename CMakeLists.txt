@@ -11,9 +11,7 @@ find_package(SDL2_ttf REQUIRED)
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 
 add_library(core
-    src/Engine.cpp
     src/DynamicLibrary.cpp
-    src/games/GameMenu.cpp
 )
 target_include_directories(core PUBLIC include)
 target_link_libraries(core PUBLIC ${CMAKE_DL_LIBS})
@@ -37,6 +35,16 @@ add_library(arcade_debug SHARED
 target_include_directories(arcade_debug PUBLIC include)
 target_link_libraries(arcade_debug PRIVATE core)
 set_target_properties(arcade_debug PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
+
+add_library(arcade_minesweeper SHARED
+    src/games/Minesweeper.cpp
+)
+target_include_directories(arcade_minesweeper PUBLIC include)
+target_link_libraries(arcade_minesweeper PRIVATE core)
+set_target_properties(arcade_minesweeper PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
@@ -75,6 +83,7 @@ set_target_properties(arcade_sfml PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
 
+<<<<<<< feat/add-qix
 add_library(arcade_qix SHARED
     src/games/Qix.cpp
 )
@@ -86,7 +95,15 @@ set_target_properties(arcade_qix PROPERTIES
 )
 
 add_executable(${PROJECT_NAME} src/main.cpp)
+=======
+add_executable(${PROJECT_NAME}
+    src/main.cpp
+    src/Engine.cpp
+    src/games/GameMenu.cpp
+)
+>>>>>>> main
 target_link_libraries(${PROJECT_NAME} PRIVATE core)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
+    ENABLE_EXPORTS ON
 )

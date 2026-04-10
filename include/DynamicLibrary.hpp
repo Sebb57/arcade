@@ -48,8 +48,11 @@ class DynamicLibrary {
 
         class LibraryLoadFailed : public DynamicLibraryException {
             public:
-                LibraryLoadFailed(const std::string& path)
-                    : DynamicLibraryException("Unable to load dynamic library: " + path) {}
+                LibraryLoadFailed(const std::string& path, const std::string& reason = "")
+                    : DynamicLibraryException(
+                        "Unable to load dynamic library: " + path
+                        + (reason.empty() ? "" : " (" + reason + ")")
+                    ) {}
         };
 
         class FunctionLoadFailed : public DynamicLibraryException {

@@ -21,5 +21,6 @@
     #define ARCADE_KEY_RIGHT 80
     #define ARCADE_KEY_DOWN 81
     #define ARCADE_KEY_UP 82
+    #define ARCADE_KEY_SPACE 32
 
 #endif /* CONSTANTS_HPP_ */
