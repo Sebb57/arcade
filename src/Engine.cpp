@@ -102,17 +102,26 @@ void arcade::Engine::switchGraphic()
     this->_pendingGraphicSwitch = true;
 }
 
+void arcade::Engine::restartGame()
+{
+    this->_pendingRestartSwitch = true;
+}
+
 void arcade::Engine::applyPendingSwitches()
 {
     PendingSwitch pendingGameSwitch = this->_pendingGameSwitch;
     bool pendingGraphicSwitch = this->_pendingGraphicSwitch;
+    bool pendingRestartSwitch = this->_pendingRestartSwitch;
 
     this->_pendingGameSwitch = None;
     this->_pendingGraphicSwitch = false;
+    this->_pendingRestartSwitch = false;
     if (pendingGameSwitch == Menu)
         this->performSwitchToMenu();
     else if (pendingGameSwitch == Game)
         this->performSwitchGame();
+    if (pendingRestartSwitch)
+        this->performRestartGame();
     if (pendingGraphicSwitch)
         this->performSwitchGraphic();
 }
@@ -128,11 +137,17 @@ void arcade::Engine::performSwitchToMenu()
 void arcade::Engine::performSwitchGame()
 {
     std::string path = this->_menu->getSelectedGame();
-    std::shared_ptr<DynamicLibrary> library;
-    std::shared_ptr<IGame> game;
 
     if (path.empty())
         return;
+    this->loadGameFromPath(path);
+}
+
+void arcade::Engine::loadGameFromPath(const std::string& path)
+{
+    std::shared_ptr<DynamicLibrary> library;
+    std::shared_ptr<IGame> game;
+
     try {
         library = std::make_shared<DynamicLibrary>(path);
         if (!library->type || library->type() != GAME)
@@ -176,4 +191,17 @@ void arcade::Engine::performSwitchGraphic()
             this->_graphic->open();
     } catch (const std::exception&) {
     }
+}
+
+void arcade::Engine::performRestartGame()
+{
+    std::string currentPath = this->_gamePath;
+
+    if (currentPath.empty())
+        return;
+    if (currentPath == this->_menuPath) {
+        this->performSwitchToMenu();
+        return;
+    }
+    this->loadGameFromPath(currentPath);
 }
