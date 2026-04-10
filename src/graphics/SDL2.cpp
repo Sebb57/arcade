@@ -117,6 +117,10 @@ std::queue<arcade::Event> arcade::SDL2::listen() const
                         currentEvent.key = ARCADE_KEY_SPACE;
                         event.push(currentEvent);
                         break;
+                    case SDLK_r:
+                        currentEvent.key = ARCADE_KEY_RESTART;
+                        event.push(currentEvent);
+                        break;
                     default:
                         currentEvent.key = static_cast<char>(SDL2event.key.keysym.sym);
                         event.push(currentEvent);
