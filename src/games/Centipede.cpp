@@ -43,6 +43,10 @@ void arcade::Centipede::handleInput()
         if (event.key == 'm')
             _engine.switchToMenu();
     }
+    if (_player.x < 0)
+        _player.x = 0;
+    if (_player.x > (_cols - 1) * _cell_size)
+        _player.x = (_cols - 1) * _cell_size;
 }
 
 void arcade::Centipede::show_cell()
