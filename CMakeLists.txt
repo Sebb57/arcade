@@ -83,7 +83,6 @@ set_target_properties(arcade_sfml PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
 
-<<<<<<< feat/add-qix
 add_library(arcade_qix SHARED
     src/games/Qix.cpp
 )
@@ -94,14 +93,11 @@ set_target_properties(arcade_qix PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
 
-add_executable(${PROJECT_NAME} src/main.cpp)
-=======
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/Engine.cpp
     src/games/GameMenu.cpp
 )
->>>>>>> main
 target_link_libraries(${PROJECT_NAME} PRIVATE core)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
