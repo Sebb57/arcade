@@ -51,6 +51,7 @@ arcade::Engine::~Engine()
     this->_game.reset();
     this->_menu.reset();
     this->_graphic.reset();
+    this->_menuLib.reset();
     this->_gameLib.reset();
     this->_graphicLib.reset();
 }
@@ -119,7 +120,8 @@ void arcade::Engine::applyPendingSwitches()
 void arcade::Engine::performSwitchToMenu()
 {
     this->_game = this->_menu;
-    this->_gamePath = "./lib/arcade_menu.so";
+    this->_gameLib = this->_menuLib;
+    this->_gamePath = this->_menuPath;
     this->_game->setGraphic(this->_graphic);
 }
 
@@ -137,6 +139,11 @@ void arcade::Engine::performSwitchGame()
             return;
         game = loadGame(*this, *library);
         game->setGraphic(this->_graphic);
+        if (std::shared_ptr<GameMenu> menu = std::dynamic_pointer_cast<GameMenu>(game)) {
+            this->_menu = menu;
+            this->_menuLib = library;
+            this->_menuPath = path;
+        }
         this->_game = game;
         this->_gameLib = library;
         this->_gamePath = path;

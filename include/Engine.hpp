@@ -40,8 +40,10 @@ namespace arcade {
         std::shared_ptr<IGraphic> _graphic;
         std::shared_ptr<GameMenu> _menu;
         std::shared_ptr<DynamicLibrary> _graphicLib;
+        std::shared_ptr<DynamicLibrary> _menuLib;
         std::shared_ptr<DynamicLibrary> _gameLib;
         std::string _graphicPath;
+        std::string _menuPath = "./lib/arcade_menu.so";
         std::string _gamePath = "./lib/arcade_menu.so";
 
         void applyPendingSwitches();
