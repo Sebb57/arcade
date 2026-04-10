@@ -869,7 +869,10 @@ void arcade::Qix::draw()
     auto [positions, angles, colors] = this->getQix();
     while (!positions.empty() && !angles.empty() && !colors.empty()) {
         graphic->drawLine(positions.front(), QIX_LENGHT, colors.front(), static_cast<float>(angles.front()));
-        if (!this->_dead && (this->qixCollision(positions.front(), static_cast<float>(angles.front())) || (this->_drawnLine.size() > 1 && this->qixTrailCollision(positions.front(), static_cast<float>(angles.front())))))
+        bool markerOnBorder = this->isPointOnArena(this->_markerCurrentPos);
+        bool qixHitsPlayer = !markerOnBorder && this->qixCollision(positions.front(), static_cast<float>(angles.front()));
+        bool qixHitsTrail = this->_isDrawing && this->qixTrailCollision(positions.front(), static_cast<float>(angles.front()));
+        if (!this->_dead && (qixHitsPlayer || qixHitsTrail))
             this->killMarker();
         positions.pop();
         angles.pop();
