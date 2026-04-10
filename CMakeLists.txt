@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28.3)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-#set(CMAKE_CXX_FLAGS "-std=c++20 -Wall -Wextra -Werror")
+# set(CMAKE_CXX_FLAGS "-std=c++20 -Wall -Wextra -Werror")
 set(CMAKE_CXX_FLAGS_DEBUG "-ggdb3")
 
 project(arcade)
@@ -20,7 +20,7 @@ set_target_properties(core PROPERTIES
 )
 
 add_library(arcade_menu SHARED
-    src/games/GameMenu.cpp
+    src/games/GameMenuExtern.cpp
 )
 target_include_directories(arcade_menu PUBLIC include)
 target_link_libraries(arcade_menu PRIVATE core)
@@ -68,11 +68,11 @@ target_link_libraries(arcade_sdl2 PRIVATE
     SDL2_image::SDL2_image
     SDL2_ttf::SDL2_ttf
 )
-
 set_target_properties(arcade_sdl2 PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
+
 add_library(arcade_sfml SHARED
     src/graphics/SFML.cpp
 )
@@ -83,11 +83,25 @@ set_target_properties(arcade_sfml PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
 
+<<<<<<< feat/add-qix
+add_library(arcade_qix SHARED
+    src/games/Qix.cpp
+)
+target_include_directories(arcade_qix PUBLIC include)
+target_link_libraries(arcade_qix PRIVATE core)
+set_target_properties(arcade_qix PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
+
+add_executable(${PROJECT_NAME} src/main.cpp)
+=======
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/Engine.cpp
     src/games/GameMenu.cpp
 )
+>>>>>>> main
 target_link_libraries(${PROJECT_NAME} PRIVATE core)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
