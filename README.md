@@ -50,3 +50,7 @@ cmake --build .
 ```bash
 ./arcade ./lib/arcade_<graphical_library>.so 
 ```
+
+## Controls
+
+Once the arcade is started, you can navigate through the menu using your **arrows key**, select a game or graphical library with the **enter key** and quit a game or the arcade the the **key 'q'**
