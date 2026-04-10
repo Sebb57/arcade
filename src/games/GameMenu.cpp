@@ -187,15 +187,3 @@ void arcade::GameMenu::draw()
     graphic->drawText(this->_username, {0.6f, 0.75f}, {255, 255, 255});
     graphic->update();
 }
-
-extern "C" {
-    std::size_t type()
-    {
-        return TYPE_GAME;
-    }
-
-    arcade::IGame *factory(arcade::Engine& engine)
-    {
-        return new arcade::GameMenu(engine);
-    }
-}
