@@ -17,14 +17,40 @@ arcade::Centipede::Centipede(Engine& engine) : AGame(engine)
     _cell_size = 2.5f;
     _player.x = (_cols / 2) * _cell_size;
     _player.y = (_rows * 0.9f) * _cell_size;
+
+    CentipedeEnemy enemy;
+    enemy.dir = RIGHT;
+    for (int i = 0; i < 10; i++)
+        enemy.body.push_back({i * _cell_size, 0});
+    _centipede.push_back(enemy);
+}
+
+void arcade::Centipede::draw_centipede()
+{
+    std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
+    if (!g) return;
+
+    float gridW = _cols * _cell_size / 100.0f;
+    float gridH = _rows * _cell_size / 100.0f;
+    float originX = (1.0f - gridW) / 2.0f;
+    float originY = (1.0f - gridH) / 2.0f;
+    float cell = _cell_size / 100.0f;
+
+    for (std::vector<CentipedeEnemy>::iterator it = _centipede.begin(); it != _centipede.end(); ++it) {
+        for (std::deque<arcade::vector2f>::iterator seg = it->body.begin(); seg != it->body.end(); ++seg) {
+            arcade::vector2f pos = {originX + seg->x / 100.0f, originY + seg->y / 100.0f};
+            arcade::vector2f size = {cell, cell};
+            g->drawRectangle(pos, size, {80, 180, 80, 255}, {60, 160, 60, 255}, true);
+        }
+    }
+
 }
 
 void arcade::Centipede::handleInput()
 {
     std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
-    if (!g) {
+    if (!g)
         return;
-    }
 
 
     std::queue<arcade::Event> events = _pendingEvents;
@@ -60,7 +86,8 @@ void arcade::Centipede::handleInput()
 void arcade::Centipede::show_cell()
 {
     std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
-    if (!g) return;
+    if (!g)
+        return;
 
     g->clear();
 
@@ -110,6 +137,7 @@ void arcade::Centipede::draw()
     if (!g) return;
 
     show_cell();
+    draw_centipede();
     draw_player();
     g->update();
     _pendingEvents = g->listen();
