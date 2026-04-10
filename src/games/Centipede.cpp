@@ -40,6 +40,8 @@ void arcade::Centipede::handleInput()
             _player.x -= _cell_size;
         if (event.key == 80)
             _player.x += _cell_size;
+        if (event.key == 'm')
+            _engine.switchToMenu();
     }
 }
 
