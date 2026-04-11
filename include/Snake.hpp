@@ -22,6 +22,7 @@ namespace arcade {
             int _cols;
             int _rows;
             float _cellSize;
+            bool _won;
 
             void _placeFood();
             void handleInput();

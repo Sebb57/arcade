@@ -18,7 +18,8 @@ arcade::Snake::Snake(Engine& engine) : AGame(engine)
     _speed = 0.15f;
     _cols = 20;
     _rows = 20;
-    _cellSize = 2.5f;
+    _cellSize = 2.0f;
+    _won = false;
 
     float centerX = (_cols / 2) * _cellSize;
     float centerY = (_rows / 2) * _cellSize;
@@ -48,15 +49,14 @@ void arcade::Snake::_placeFood()
         attempts++;
     }
     _alive = false;
+    _won = true;
 }
 
 void arcade::Snake::handleInput()
 {
     std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
-    if (!g) {
+    if (!g)
         return;
-    }
-
 
     std::queue<arcade::Event> events = _pendingEvents;
     _pendingEvents = {};
@@ -121,10 +121,8 @@ void arcade::Snake::checkCollision()
         if (head.x == it->x && head.y == it->y) {
             _alive = false;
             return;
+        }
     }
-}
-
-
 }
 
 void arcade::Snake::update()
@@ -169,9 +167,12 @@ void arcade::Snake::draw()
 
     arcade::vector2f foodPos  = {originX + _food.x / 100.0f, originY + _food.y / 100.0f};
     arcade::vector2f foodSize = {cell, cell};
+
     g->drawRectangle(foodPos, foodSize, {220, 60, 60, 255}, {200, 40, 40, 255}, true);
 
-    if (!_alive)
+    if (!_alive && _won)
+        g->drawText("YOU WIN!", {originX + gridW / 2.0f, originY + gridH / 2.0f}, {255,255,80,255});
+    else if (!_alive)
         g->drawText("GAME OVER", {originX + gridW / 2.0f, originY + gridH / 2.0f}, {255,80,80,255});
 
     g->update();
