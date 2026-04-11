@@ -9,6 +9,14 @@ find_package(SDL2 REQUIRED)
 find_package(SDL2_image REQUIRED)
 find_package(SDL2_ttf REQUIRED)
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(ALLEGRO REQUIRED IMPORTED_TARGET
+    allegro-5
+    allegro_primitives-5
+    allegro_image-5
+    allegro_font-5
+    allegro_ttf-5
+)
 
 add_library(core
     src/DynamicLibrary.cpp
@@ -79,6 +87,16 @@ add_library(arcade_sfml SHARED
 target_include_directories(arcade_sfml PUBLIC include)
 target_link_libraries(arcade_sfml PRIVATE sfml-graphics sfml-window sfml-system)
 set_target_properties(arcade_sfml PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+)
+
+add_library(arcade_allegro5 SHARED
+    src/graphics/Allegro5.cpp
+)
+target_include_directories(arcade_allegro5 PUBLIC include)
+target_link_libraries(arcade_allegro5 PRIVATE PkgConfig::ALLEGRO)
+set_target_properties(arcade_allegro5 PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
