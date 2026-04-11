@@ -35,6 +35,8 @@ namespace arcade {
         PendingSwitch _pendingGameSwitch = None;
         bool _pendingGraphicSwitch = false;
         bool _pendingRestartSwitch = false;
+        bool _pendingNextGameSwitch = false;
+        bool _pendingNextGraphicSwitch = false;
         std::chrono::steady_clock::time_point _lastUpdate;
 
         std::shared_ptr<IGame> _game;
@@ -52,6 +54,8 @@ namespace arcade {
         void performSwitchGame();
         void performSwitchGraphic();
         void performRestartGame();
+        void performNextGame();
+        void performNextGraphic();
         void loadGameFromPath(const std::string& path);
 
         public:
@@ -67,6 +71,8 @@ namespace arcade {
             void switchGame();
             void switchGraphic();
             void restartGame();
+            void nextGame();
+            void nextGraphic();
 
             bool isAlive() const noexcept { return this->_status != Status::Stopped; }
     };
