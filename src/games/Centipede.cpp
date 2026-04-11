@@ -140,8 +140,15 @@ void arcade::Centipede::handleInput()
             _player.y -= _cell_size;
         if (event.key == 'm')
             _engine.switchToMenu();
-        if (event.key == ' ')
-            _engine.switchGame();
+        if (event.key == ' ') {
+            if (!_alive)
+                _engine.switchGame();
+            else if (!_bulletActive) {
+                _bulletActive = true;
+                _bullet.x = _player.x;
+                _bullet.y = _player.y;
+            }
+        }
     }
     if (_player.x < 0)
         _player.x = 0;
