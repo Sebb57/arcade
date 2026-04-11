@@ -43,6 +43,8 @@ namespace arcade {
             {
                 return this->_gamePath;
             }
+            std::string getNextGame(const std::string& currentGame) const noexcept;
+            void selectGame(const std::string& gamePath) noexcept;
     };
 }
 
