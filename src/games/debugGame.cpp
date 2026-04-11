@@ -100,6 +100,10 @@ void arcade::GameMenu::update(long deltaTime)
         if (event.front().type == arcade::EventType::Quit)
             this->_engine.switchToMenu();
         if (event.front().type == arcade::EventType::Key && event.front().status) {
+            if (event.front().key == ARCADE_KEY_RESTART) {
+                this->_engine.restartGame();
+                return;
+            }
             switch (event.front().key) {
                 case 79:
                 case 80:
