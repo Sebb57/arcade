@@ -795,6 +795,10 @@ void arcade::Qix::update(long deltaTime)
             return;
         }
         if (event.front().type == arcade::EventType::Key && event.front().status) {
+            if (event.front().key == ARCADE_KEY_ESCAPE) {
+                this->_engine.stopEngine();
+                return;
+            }
             if (event.front().key == ARCADE_KEY_RESTART) {
                 this->_engine.restartGame();
                 return;

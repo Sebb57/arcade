@@ -21,6 +21,7 @@
     #define ARCADE_KEY_RIGHT 80
     #define ARCADE_KEY_DOWN 81
     #define ARCADE_KEY_UP 82
+    #define ARCADE_KEY_ESCAPE 27
     #define ARCADE_KEY_SPACE 32
     #define ARCADE_KEY_NEXT_GAME 'a'
     #define ARCADE_KEY_NEXT_GRAPHIC 'z'

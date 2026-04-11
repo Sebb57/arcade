@@ -188,6 +188,10 @@ void arcade::GameMenu::update(long deltaTime)
             return;
         }
         if (event.front().type == arcade::EventType::Key && event.front().status) {
+            if (event.front().key == ARCADE_KEY_ESCAPE) {
+                this->_engine.stopEngine();
+                return;
+            }
             if (event.front().key == ARCADE_KEY_NEXT_GRAPHIC) {
                 this->_engine.nextGraphic();
                 return;
