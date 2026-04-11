@@ -40,6 +40,8 @@ namespace arcade {
             void move_centipede();
             void draw_obstacles();
             void check_collision();
+            void move_bullet();
+            void draw_bullet();
 
         public:
             Centipede(Engine& engine);

@@ -35,6 +35,38 @@ arcade::Centipede::Centipede(Engine& engine) : AGame(engine)
     }
 }
 
+void arcade::Centipede::draw_bullet()
+{
+    if (!_bulletActive)
+        return;
+
+    std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
+
+    if (!g)
+        return;
+
+    float gridW = _cols * _cell_size / 100.0f;
+    float gridH = _rows * _cell_size / 100.0f;
+    float originX = (1.0f - gridW) / 2.0f;
+    float originY = (1.0f - gridH) / 2.0f;
+    float cell = _cell_size / 100.0f;
+
+    arcade::vector2f BulletPos = {originX + _bullet.x / 100.0f, originY + _bullet.y / 100.0f};
+    arcade::vector2f BulletSize = {cell, cell};
+    g->drawRectangle(BulletPos, BulletSize, {255, 255, 255, 255}, {255, 255, 255, 255}, true);
+}
+
+void arcade::Centipede::move_bullet()
+{
+    if (!_bulletActive)
+        return;
+
+    _bullet.y -= _cell_size;
+
+    if (_bullet.y < 0)
+        _bulletActive = false;
+}
+
 void arcade::Centipede::check_collision()
 {
     for (std::vector<CentipedeEnemy>::iterator it = _centipede.begin(); it != _centipede.end(); ++it) {
@@ -210,6 +242,7 @@ void arcade::Centipede::update(long deltaTime)
         _timer = 0.0f;
         move_centipede();
         check_collision();
+        move_bullet();
     }
 }
 
@@ -231,6 +264,7 @@ void arcade::Centipede::draw()
         arcade::vector2f textPos = {originX + gridW / 2.0f, originY + gridH / 2.0f};
         g->drawText("GAME OVER", textPos, {255,80,80,255});
     }
+    draw_bullet();
     g->update();
     _pendingEvents = g->listen();
 }
