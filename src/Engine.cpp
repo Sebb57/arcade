@@ -112,17 +112,24 @@ void arcade::Engine::nextGame()
     this->_pendingNextGameSwitch = true;
 }
 
+void arcade::Engine::nextGraphic()
+{
+    this->_pendingNextGraphicSwitch = true;
+}
+
 void arcade::Engine::applyPendingSwitches()
 {
     PendingSwitch pendingGameSwitch = this->_pendingGameSwitch;
     bool pendingGraphicSwitch = this->_pendingGraphicSwitch;
     bool pendingRestartSwitch = this->_pendingRestartSwitch;
     bool pendingNextGameSwitch = this->_pendingNextGameSwitch;
+    bool pendingNextGraphicSwitch = this->_pendingNextGraphicSwitch;
 
     this->_pendingGameSwitch = None;
     this->_pendingGraphicSwitch = false;
     this->_pendingRestartSwitch = false;
     this->_pendingNextGameSwitch = false;
+    this->_pendingNextGraphicSwitch = false;
     if (pendingGameSwitch == Menu)
         this->performSwitchToMenu();
     else if (pendingGameSwitch == Game)
@@ -131,6 +138,8 @@ void arcade::Engine::applyPendingSwitches()
         this->performRestartGame();
     if (pendingNextGameSwitch)
         this->performNextGame();
+    if (pendingNextGraphicSwitch)
+        this->performNextGraphic();
     if (pendingGraphicSwitch)
         this->performSwitchGraphic();
 }
@@ -226,4 +235,17 @@ void arcade::Engine::performNextGame()
         return;
     this->_menu->selectGame(nextPath);
     this->loadGameFromPath(nextPath);
+}
+
+void arcade::Engine::performNextGraphic()
+{
+    std::string nextPath;
+
+    if (!this->_menu)
+        return;
+    nextPath = this->_menu->getNextGraphic(this->_graphicPath);
+    if (nextPath.empty())
+        return;
+    this->_menu->selectGraphic(nextPath);
+    this->performSwitchGraphic();
 }

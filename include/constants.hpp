@@ -23,6 +23,7 @@
     #define ARCADE_KEY_UP 82
     #define ARCADE_KEY_SPACE 32
     #define ARCADE_KEY_NEXT_GAME 'a'
+    #define ARCADE_KEY_NEXT_GRAPHIC 'z'
     #define ARCADE_KEY_RESTART 'r'
 
 #endif /* CONSTANTS_HPP_ */

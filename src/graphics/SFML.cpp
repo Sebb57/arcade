@@ -84,6 +84,9 @@ std::queue<arcade::Event> arcade::SFML::listen() const
                 case sf::Keyboard::A:
                     event.key = ARCADE_KEY_NEXT_GAME;
                     break;
+                case sf::Keyboard::Z:
+                    event.key = ARCADE_KEY_NEXT_GRAPHIC;
+                    break;
                 case sf::Keyboard::R:
                     event.key = ARCADE_KEY_RESTART;
                     break;

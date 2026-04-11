@@ -794,31 +794,37 @@ void arcade::Qix::update(long deltaTime)
             this->_engine.switchToMenu();
             return;
         }
-        if (event.front().type == arcade::EventType::Key && event.front().status && event.front().key == ARCADE_KEY_RESTART) {
-            this->_engine.restartGame();
-            return;
-        }
-        if (event.front().type == arcade::EventType::Key && event.front().status && event.front().key == ARCADE_KEY_NEXT_GAME) {
-            this->_engine.nextGame();
-            return;
-        }
-        if (!this->_win && event.front().type == arcade::EventType::Key && event.front().status && this->_remainingLives > 0) {
-            switch (event.front().key) {
-                case ARCADE_KEY_LEFT:
-                    this->moveMarker({-MOVE_STEP, 0.0f});
-                    break;
-                case ARCADE_KEY_RIGHT:
-                    this->moveMarker({MOVE_STEP, 0.0f});
-                    break;
-                case ARCADE_KEY_DOWN:
-                    this->moveMarker({0.0f, MOVE_STEP});
-                    break;
-                case ARCADE_KEY_UP:
-                    this->moveMarker({0.0f, -MOVE_STEP});
-                    break;
-                case ARCADE_KEY_ENTER:
-                default:
-                    break;
+        if (event.front().type == arcade::EventType::Key && event.front().status) {
+            if (event.front().key == ARCADE_KEY_RESTART) {
+                this->_engine.restartGame();
+                return;
+            }
+            if (event.front().key == ARCADE_KEY_NEXT_GAME) {
+                this->_engine.nextGame();
+                return;
+            }
+            if (event.front().key == ARCADE_KEY_NEXT_GRAPHIC) {
+                this->_engine.nextGraphic();
+                return;
+            }
+            if (!this->_win && this->_remainingLives > 0) {
+                switch (event.front().key) {
+                    case ARCADE_KEY_LEFT:
+                        this->moveMarker({-MOVE_STEP, 0.0f});
+                        break;
+                    case ARCADE_KEY_RIGHT:
+                        this->moveMarker({MOVE_STEP, 0.0f});
+                        break;
+                    case ARCADE_KEY_DOWN:
+                        this->moveMarker({0.0f, MOVE_STEP});
+                        break;
+                    case ARCADE_KEY_UP:
+                        this->moveMarker({0.0f, -MOVE_STEP});
+                        break;
+                    case ARCADE_KEY_ENTER:
+                    default:
+                        break;
+                }
             }
         }
     }
