@@ -26,6 +26,7 @@ namespace arcade {
             int _cols;
             int _rows;
             float _cell_size;
+            float _speed;
             std::queue<arcade::Event> _pendingEvents;
             arcade::vector2f _player;
             std::vector<CentipedeEnemy> _centipede;
@@ -35,6 +36,8 @@ namespace arcade {
             void show_cell();
             void draw_player();
             void handleInput();
+            void draw_centipede();
+            void move_centipede();
 
         public:
             Centipede(Engine& engine);

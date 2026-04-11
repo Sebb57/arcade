@@ -14,6 +14,7 @@ arcade::Centipede::Centipede(Engine& engine) : AGame(engine)
     _bulletActive = false;
     _cols = 20;
     _rows = 20;
+    _speed = 0.15f;
     _cell_size = 2.5f;
     _player.x = (_cols / 2) * _cell_size;
     _player.y = (_rows * 0.9f) * _cell_size;
@@ -23,6 +24,27 @@ arcade::Centipede::Centipede(Engine& engine) : AGame(engine)
     for (int i = 0; i < 10; i++)
         enemy.body.push_back({i * _cell_size, 0});
     _centipede.push_back(enemy);
+}
+
+void arcade::Centipede::move_centipede()
+{
+    for (std::vector<CentipedeEnemy>::iterator it = _centipede.begin(); it != _centipede.end(); ++it) {
+        arcade::vector2f head = it->body.front();
+        if (it->dir == RIGHT && head.x + _cell_size >= _cols * _cell_size) {
+            head.y += _cell_size;
+            it->dir = LEFT;
+        } else if (it->dir == LEFT && head.x - _cell_size < 0) {
+            head.y += _cell_size;
+            it->dir = RIGHT;
+        } else {
+            if (it->dir == RIGHT)
+                head.x += _cell_size;
+            if (it->dir == LEFT)
+                head.x -= _cell_size;
+        }
+        it->body.push_front(head);
+        it->body.pop_back();
+    }
 }
 
 void arcade::Centipede::draw_centipede()
@@ -129,6 +151,10 @@ void arcade::Centipede::update(long deltaTime)
 
     handleInput();
 
+    if (_timer >= _speed) {
+        _timer = 0.0f;
+        move_centipede();
+    }
 }
 
 void arcade::Centipede::draw()
