@@ -794,6 +794,10 @@ void arcade::Qix::update(long deltaTime)
             this->_engine.switchToMenu();
             return;
         }
+        if (event.front().type == arcade::EventType::Key && event.front().status && event.front().key == ARCADE_KEY_RESTART) {
+            this->_engine.restartGame();
+            return;
+        }
         if (!this->_win && event.front().type == arcade::EventType::Key && event.front().status && this->_remainingLives > 0) {
             switch (event.front().key) {
                 case ARCADE_KEY_LEFT:
