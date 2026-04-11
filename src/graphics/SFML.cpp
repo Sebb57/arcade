@@ -81,6 +81,9 @@ std::queue<arcade::Event> arcade::SFML::listen() const
                 case sf::Keyboard::Space:
                     event.key = ARCADE_KEY_SPACE;
                     break;
+                case sf::Keyboard::R:
+                    event.key = ARCADE_KEY_RESTART;
+                    break;
                 default:
                     event.key = static_cast<char>(sfmlEvent.key.code);
                     break;

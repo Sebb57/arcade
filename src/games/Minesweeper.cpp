@@ -322,6 +322,10 @@ void arcade::Minesweeper::update(long deltaTime)
             this->_engine.switchToMenu();
             return;
         }
+        if (event.front().type == arcade::EventType::Key && event.front().status && event.front().key == ARCADE_KEY_RESTART) {
+            this->_engine.restartGame();
+            return;
+        }
         if (this->_gameState != PLAYING || event.front().type != arcade::EventType::Key || !event.front().status)
             continue;
         switch (event.front().key) {
