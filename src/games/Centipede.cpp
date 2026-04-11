@@ -24,6 +24,33 @@ arcade::Centipede::Centipede(Engine& engine) : AGame(engine)
     for (int i = 0; i < 10; i++)
         enemy.body.push_back({i * _cell_size, 0});
     _centipede.push_back(enemy);
+
+    std::srand(std::time(nullptr));
+    for (int i = 0; i < 10; i++) {
+        Obstacle obs;
+        obs.pos.x = (std::rand() % _cols) * _cell_size;
+        obs.pos.y = (std::rand() % (int)(_rows * 0.8f)) * _cell_size;
+        obs.hits = 0;
+        _obstacles.push_back(obs);
+    }
+}
+
+void arcade::Centipede::draw_obstacles()
+{
+        std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
+    if (!g) return;
+
+    float gridW = _cols * _cell_size / 100.0f;
+    float gridH = _rows * _cell_size / 100.0f;
+    float originX = (1.0f - gridW) / 2.0f;
+    float originY = (1.0f - gridH) / 2.0f;
+    float cell = _cell_size / 100.0f;
+
+    for (std::vector<Obstacle>::iterator it = _obstacles.begin(); it != _obstacles.end(); ++it) {
+        arcade::vector2f pos = {originX + it->pos.x / 100.0f, originY + it->pos.y / 100.0f};
+        arcade::vector2f size = {cell, cell};
+        g->drawRectangle(pos, size, {180, 180, 0, 255}, {160, 160, 0, 255}, true);
+    }
 }
 
 void arcade::Centipede::move_centipede()
@@ -165,6 +192,7 @@ void arcade::Centipede::draw()
     show_cell();
     draw_centipede();
     draw_player();
+    draw_obstacles();
     g->update();
     _pendingEvents = g->listen();
 }
