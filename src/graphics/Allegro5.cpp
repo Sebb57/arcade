@@ -13,11 +13,6 @@
 #include "constants.hpp"
 #include <cmath>
 
-static ALLEGRO_COLOR toAllegroColor(const arcade::rgb &color)
-{
-    return al_map_rgba(color.r, color.g, color.b, color.a);
-}
-
 static float toRadians(float degrees)
 {
     return degrees * static_cast<float>(ALLEGRO_PI) / 180.0f;
@@ -213,7 +208,7 @@ void arcade::Allegro5::drawLine(arcade::vector2f pos, float length, arcade::rgb 
     const float y1 = static_cast<float>(this->_height) * pos.y;
     const float x2 = static_cast<float>(this->_width) * endX;
     const float y2 = static_cast<float>(this->_height) * endY;
-    al_draw_line(x1, y1, x2, y2, toAllegroColor(color), 1.0f);
+    al_draw_line(x1, y1, x2, y2, al_map_rgba(color.r, color.g, color.b, color.a), 1.0f);
 }
 
 void arcade::Allegro5::drawRectangle(arcade::vector2f pos, arcade::vector2f size,
@@ -226,8 +221,8 @@ void arcade::Allegro5::drawRectangle(arcade::vector2f pos, arcade::vector2f size
     const float x2 = static_cast<float>(this->_width) * (pos.x + size.x);
     const float y2 = static_cast<float>(this->_height) * (pos.y + size.y);
     if (fill)
-        al_draw_filled_rectangle(x1, y1, x2, y2, toAllegroColor(color));
-    al_draw_rectangle(x1, y1, x2, y2, toAllegroColor(bcolor), 1.0f);
+        al_draw_filled_rectangle(x1, y1, x2, y2, al_map_rgba(color.r, color.g, color.b, color.a));
+    al_draw_rectangle(x1, y1, x2, y2, al_map_rgba(color.r, color.g, color.b, color.a), 1.0f);
 }
 
 void arcade::Allegro5::drawSprite(std::string path, float scale, arcade::vector2f origin, float angle) const
@@ -268,7 +263,7 @@ void arcade::Allegro5::drawText(std::string text, arcade::vector2f origin,
         return;
     const float x = static_cast<float>(this->_width) * origin.x;
     const float y = static_cast<float>(this->_height) * origin.y;
-    al_draw_text(alFont, toAllegroColor(color), x, y, 0, text.c_str());
+    al_draw_text(alFont, al_map_rgba(color.r, color.g, color.b, color.a), x, y, 0, text.c_str());
     al_destroy_font(alFont);
 }
 
