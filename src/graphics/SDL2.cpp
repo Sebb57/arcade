@@ -113,8 +113,20 @@ std::queue<arcade::Event> arcade::SDL2::listen() const
                         currentEvent.key = ARCADE_KEY_ENTER;
                         event.push(currentEvent);
                         break;
+                    case SDLK_ESCAPE:
+                        currentEvent.key = ARCADE_KEY_ESCAPE;
+                        event.push(currentEvent);
+                        break;
                     case SDLK_SPACE:
                         currentEvent.key = ARCADE_KEY_SPACE;
+                        event.push(currentEvent);
+                        break;
+                    case SDLK_a:
+                        currentEvent.key = ARCADE_KEY_NEXT_GAME;
+                        event.push(currentEvent);
+                        break;
+                    case SDLK_z:
+                        currentEvent.key = ARCADE_KEY_NEXT_GRAPHIC;
                         event.push(currentEvent);
                         break;
                     case SDLK_r:
