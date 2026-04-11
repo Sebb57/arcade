@@ -4,6 +4,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_FLAGS_DEBUG "-ggdb3")
 
 project(arcade)
+set(SFML_DIR "/usr/lib/x86_64-linux-gnu/cmake/SFML")
 find_package(Curses REQUIRED)
 find_package(SDL2 REQUIRED)
 find_package(SDL2_image REQUIRED)
@@ -112,4 +113,15 @@ target_link_libraries(${PROJECT_NAME} PRIVATE core)
 set_target_properties(${PROJECT_NAME} PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
     ENABLE_EXPORTS ON
+)
+
+add_library(arcade_snake SHARED
+    src/games/Snake.cpp
+)
+target_include_directories(arcade_snake PUBLIC include)
+target_link_libraries(arcade_snake PRIVATE core)
+target_link_options(arcade_snake PRIVATE -Wl,--allow-multiple-definition)
+set_target_properties(arcade_snake PROPERTIES
+    PREFIX ""
+    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
 )
