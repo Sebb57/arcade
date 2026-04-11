@@ -47,6 +47,7 @@ void arcade::Allegro5::open(const std::size_t width, const std::size_t height, s
         return;
     al_register_event_source(_eventQueue, al_get_display_event_source(_display));
     al_register_event_source(_eventQueue, al_get_keyboard_event_source());
+    al_flush_event_queue(_eventQueue);
     this->_nextFrameTime = std::chrono::steady_clock::now();
     this->_isOpen = true;
     this->_height = height;
@@ -57,6 +58,7 @@ void arcade::Allegro5::close()
 {
     if (!_isOpen && !_display && !_eventQueue)
         return;
+    _isOpen = false;
     if (_defaultFont) {
         al_destroy_font(_defaultFont);
         _defaultFont = nullptr;
@@ -71,11 +73,14 @@ void arcade::Allegro5::close()
     }
     if (al_is_keyboard_installed())
         al_uninstall_keyboard();
+    al_shutdown_ttf_addon();
+    al_shutdown_font_addon();
+    al_shutdown_image_addon();
+    al_shutdown_primitives_addon();
     if (_ownsAllegro && al_is_system_installed()) {
         al_uninstall_system();
         _ownsAllegro = false;
     }
-    _isOpen = false;
 }
 
 std::queue<arcade::Event> arcade::Allegro5::listen() const
@@ -121,10 +126,6 @@ std::queue<arcade::Event> arcade::Allegro5::listen() const
                         currentEvent.key = ARCADE_KEY_SPACE;
                         events.push(currentEvent);
                         break;
-                    case ALLEGRO_KEY_ESCAPE:
-                        currentEvent.type = arcade::EventType::Quit;
-                        events.push(currentEvent);
-                        break;
                     default:
                         break;
                 }
@@ -167,7 +168,6 @@ std::queue<arcade::Event> arcade::Allegro5::listen() const
                     currentEvent.type = arcade::EventType::Key;
                     currentEvent.status = true;
                     currentEvent.key = static_cast<char>(ev.keyboard.unichar);
-
                     if (currentEvent.key == 'q' || currentEvent.key == 'Q') {
                         currentEvent.type = arcade::EventType::Quit;
                     }
