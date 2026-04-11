@@ -23,31 +23,43 @@ void arcade::Allegro5::open(const std::size_t width, const std::size_t height, s
     if (this->_isOpen)
         return;
     if (!al_is_system_installed()) {
-        if (!al_init())
+        if (!al_install_system(ALLEGRO_VERSION_INT, nullptr))
             return;
-        _ownsAllegro = true;
+        this->_ownsAllegro = true;
     }
     if (!al_is_keyboard_installed()) {
         if (!al_install_keyboard())
             return;
     }
+    std::cout << "keyboard ok" << std::endl;
     if (!al_init_primitives_addon())
         return;
+    std::cout << "primitives ok" << std::endl;
     if (!al_init_image_addon())
         return;
+    std::cout << "image ok" << std::endl;
     al_init_font_addon();
     al_init_ttf_addon();
+    al_reset_new_display_options();
+    al_set_new_display_refresh_rate(0);
+    al_set_new_display_adapter(ALLEGRO_DEFAULT_DISPLAY_ADAPTER);
+    al_set_new_window_position(INT_MAX, INT_MAX);
     al_set_new_display_flags(ALLEGRO_WINDOWED | ALLEGRO_RESIZABLE);
-    _display = al_create_display(static_cast<int>(width), static_cast<int>(height));
-    if (!_display)
+    this->_display = al_create_display(static_cast<int>(width), static_cast<int>(height));
+    if (!this->_display) {
+        std::cerr << "al_create_display failed, errno=" << al_get_errno() << std::endl;
         return;
-    al_set_window_title(_display, title.c_str());
-    _eventQueue = al_create_event_queue();
-    if (!_eventQueue)
+    }
+    std::cout << "display ok" << std::endl;
+    al_set_window_title(this->_display, title.c_str());
+    this->_eventQueue = al_create_event_queue();
+    if (!this->_eventQueue)
         return;
-    al_register_event_source(_eventQueue, al_get_display_event_source(_display));
-    al_register_event_source(_eventQueue, al_get_keyboard_event_source());
-    al_flush_event_queue(_eventQueue);
+    std::cout << "event queue ok" << std::endl;
+    al_register_event_source(this->_eventQueue, al_get_display_event_source(this->_display));
+    al_register_event_source(this->_eventQueue, al_get_keyboard_event_source());
+    al_flush_event_queue(this->_eventQueue);
+    std::cout << "init done" << std::endl;
     this->_nextFrameTime = std::chrono::steady_clock::now();
     this->_isOpen = true;
     this->_height = height;
@@ -56,20 +68,20 @@ void arcade::Allegro5::open(const std::size_t width, const std::size_t height, s
 
 void arcade::Allegro5::close()
 {
-    if (!_isOpen && !_display && !_eventQueue)
+    if (!this->_isOpen && !this->_display && !this->_eventQueue)
         return;
-    _isOpen = false;
-    if (_defaultFont) {
-        al_destroy_font(_defaultFont);
-        _defaultFont = nullptr;
+    this->_isOpen = false;
+    if (this->_defaultFont) {
+        al_destroy_font(this->_defaultFont);
+        this->_defaultFont = nullptr;
     }
-    if (_eventQueue) {
-        al_destroy_event_queue(_eventQueue);
-        _eventQueue = nullptr;
+    if (this->_eventQueue) {
+        al_destroy_event_queue(this->_eventQueue);
+        this->_eventQueue = nullptr;
     }
-    if (_display) {
-        al_destroy_display(_display);
-        _display = nullptr;
+    if (this->_display) {
+        al_destroy_display(this->_display);
+        this->_display = nullptr;
     }
     if (al_is_keyboard_installed())
         al_uninstall_keyboard();
@@ -77,9 +89,9 @@ void arcade::Allegro5::close()
     al_shutdown_font_addon();
     al_shutdown_image_addon();
     al_shutdown_primitives_addon();
-    if (_ownsAllegro && al_is_system_installed()) {
+    if (this->_ownsAllegro && al_is_system_installed()) {
         al_uninstall_system();
-        _ownsAllegro = false;
+        this->_ownsAllegro = false;
     }
 }
 
