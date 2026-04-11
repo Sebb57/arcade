@@ -9,6 +9,7 @@
 #include "DynamicLibrary.hpp"
 #include "Engine.hpp"
 #include "GameMenu.hpp"
+#include "score.hpp"
 #include <algorithm>
 #include <dirent.h>
 #include <exception>
@@ -248,8 +249,8 @@ void arcade::GameMenu::draw()
     if (this->_gamePaths.empty())
         graphic->drawText("No game library", {x, y}, {255, 255, 255});
 
-    x = 0.6f;
-    y = 0.2f;
+    x = 0.6;
+    y = 0.2;
     i = 0;
     color = this->_selection == SELECTION_GRAPHIC ? arcade::rgb{255, 255, 50} : arcade::rgb{255, 255, 255};
     graphic->drawText("Graphics:", {x, y - 0.05f}, color);
@@ -267,9 +268,20 @@ void arcade::GameMenu::draw()
     if (this->_graphicPaths.empty())
         graphic->drawText("No graphic library", {x, y}, {255, 255, 255});
 
+    std::vector<arcade::ScoreEntry> topScores = arcade::ScoreUtils::readTopScores(this->_gamePath, N_HIGHSCORES_SHOWN);
+
     graphic->drawText("Scores:", {0.1f, 0.7f}, {255, 255, 50});
-    graphic->drawText("No score yet", {0.1f, 0.75f}, {255, 255, 255});
+    if (topScores.empty()) {
+        graphic->drawText("No score yet", {0.1f, 0.75f}, {255, 255, 255});
+    } else {
+        for (std::size_t scoreIndex = 0; scoreIndex < topScores.size(); scoreIndex++) {
+            const arcade::ScoreEntry& scoreEntry = topScores[scoreIndex];
+            std::string scoreText = std::to_string(scoreIndex + 1) + ". " + scoreEntry.player + ": " + std::to_string(scoreEntry.score);
+
+            graphic->drawText(scoreText, {0.1f, 0.75f + (0.05f * scoreIndex)}, {255, 255, 255});
+        }
+    }
     graphic->drawText("Player:", {0.6f, 0.7f}, {255, 255, 50});
-    graphic->drawText(this->_username, {0.6f, 0.75f}, {255, 255, 255});
+    graphic->drawText(this->_engine.getUsername(), {0.6f, 0.75f}, {255, 255, 255});
     graphic->update();
 }

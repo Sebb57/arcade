@@ -48,6 +48,7 @@ namespace arcade {
         std::string _graphicPath;
         std::string _menuPath = "./lib/arcade_menu.so";
         std::string _gamePath = "./lib/arcade_menu.so";
+        std::string _username = "John Doe";
 
         void applyPendingSwitches();
         void performSwitchToMenu();
@@ -75,6 +76,9 @@ namespace arcade {
             void nextGraphic();
 
             bool isAlive() const noexcept { return this->_status != Status::Stopped; }
+
+            std::string getUsername() { return this->_username; }
+            void saveUsername(std::string username) { this->_username = username; }
     };
 }
 

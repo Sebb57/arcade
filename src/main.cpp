@@ -9,6 +9,7 @@
 #include <string>
 #include "constants.hpp"
 #include "Engine.hpp"
+#include "score.hpp"
 
 static bool isSharedLibraryPath(const std::string& path)
 {
@@ -35,7 +36,8 @@ int main(int argc, char **argv)
 
     try {
         arcade::Engine engine(libraryPath);
-
+        
+        engine.saveUsername(arcade::selectUsername());
         engine.startEngine();
     } catch (const std::exception& exception) {
         std::cerr << exception.what() << std::endl;
