@@ -15,7 +15,7 @@
 
 static float toRadians(float degrees)
 {
-    return degrees * static_cast<float>(ALLEGRO_PI) / 180.0f;
+    return degrees * ALLEGRO_PI / 180.0f;
 }
 
 void arcade::Allegro5::open(const std::size_t width, const std::size_t height, std::string title)
