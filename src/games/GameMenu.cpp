@@ -49,6 +49,24 @@ static bool isGameLibrary(const std::string& path)
     return library.type() == TYPE_GAME;
 }
 
+static bool isGameMenuLibrary(arcade::Engine& engine, const std::string& path)
+{
+    arcade::IGame *(*factory)(arcade::Engine&) = nullptr;
+
+    try {
+        DynamicLibrary library(path);
+
+        if (!library.type || library.type() != TYPE_GAME)
+            return false;
+        factory = library.loadFunction<arcade::IGame *(*)(arcade::Engine&)>("factory");
+        std::shared_ptr<arcade::IGame> game(factory(engine));
+
+        return std::dynamic_pointer_cast<arcade::GameMenu>(game) != nullptr;
+    } catch (const std::exception&) {
+        return false;
+    }
+}
+
 arcade::GameMenu::GameMenu(Engine& engine) : AGame(engine)
 {
     DIR *directory = opendir("./lib");
@@ -80,6 +98,66 @@ arcade::GameMenu::GameMenu(Engine& engine) : AGame(engine)
         this->_graphicPath = this->_graphicPaths[0];
 }
 
+std::string arcade::GameMenu::getNextGame(const std::string& currentGame) const noexcept
+{
+    if (this->_gamePaths.empty())
+        return "";
+
+    std::size_t startIndex = 0;
+
+    for (std::size_t i = 0; i < this->_gamePaths.size(); i++) {
+        if (this->_gamePaths[i] == currentGame) {
+            startIndex = (i + 1) % this->_gamePaths.size();
+            break;
+        }
+    }
+
+    for (std::size_t offset = 0; offset < this->_gamePaths.size(); offset++) {
+        const std::string& gamePath = this->_gamePaths[(startIndex + offset) % this->_gamePaths.size()];
+
+        if (gamePath == this->getSelectedGame())
+            continue;
+        if (isGameMenuLibrary(this->_engine, gamePath))
+            continue;
+        return gamePath;
+    }
+    return "";
+}
+
+std::string arcade::GameMenu::getNextGraphic(const std::string& currentGraphic) const noexcept
+{
+    if (this->_graphicPaths.empty())
+        return "";
+
+    for (std::size_t i = 0; i < this->_graphicPaths.size(); i++) {
+        if (this->_graphicPaths[i] == currentGraphic)
+            return this->_graphicPaths[(i + 1) % this->_graphicPaths.size()];
+    }
+    return this->_graphicPaths[0];
+}
+
+void arcade::GameMenu::selectGame(const std::string& gamePath) noexcept
+{
+    for (std::size_t i = 0; i < this->_gamePaths.size(); i++) {
+        if (this->_gamePaths[i] != gamePath)
+            continue;
+        this->_gameIndex = i;
+        this->_gamePath = gamePath;
+        return;
+    }
+}
+
+void arcade::GameMenu::selectGraphic(const std::string& graphicPath) noexcept
+{
+    for (std::size_t i = 0; i < this->_graphicPaths.size(); i++) {
+        if (this->_graphicPaths[i] != graphicPath)
+            continue;
+        this->_graphicIndex = i;
+        this->_graphicPath = graphicPath;
+        return;
+    }
+}
+
 void arcade::GameMenu::update(long deltaTime)
 {
     (void) deltaTime;
@@ -98,6 +176,14 @@ void arcade::GameMenu::update(long deltaTime)
             return;
         }
         if (event.front().type == arcade::EventType::Key && event.front().status) {
+            if (event.front().key == ARCADE_KEY_ESCAPE) {
+                this->_engine.stopEngine();
+                return;
+            }
+            if (event.front().key == ARCADE_KEY_NEXT_GRAPHIC) {
+                this->_engine.nextGraphic();
+                return;
+            }
             switch (event.front().key) {
                 case 79:
                 case 80:

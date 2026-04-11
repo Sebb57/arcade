@@ -138,6 +138,7 @@ void arcade::Ncurses::open(const std::size_t width, const std::size_t height, st
     cbreak();
     noecho();
     keypad(stdscr, TRUE);
+    set_escdelay(50);
     nodelay(stdscr, TRUE);
     curs_set(0);
     start_color();
@@ -189,8 +190,19 @@ std::queue<arcade::Event> arcade::Ncurses::listen() const
             case KEY_ENTER:
                 event.key = ARCADE_KEY_ENTER;
                 break;
+            case 27:
+                event.key = ARCADE_KEY_ESCAPE;
+                break;
             case ' ':
                 event.key = ARCADE_KEY_SPACE;
+                break;
+            case 'a':
+            case 'A':
+                event.key = ARCADE_KEY_NEXT_GAME;
+                break;
+            case 'z':
+            case 'Z':
+                event.key = ARCADE_KEY_NEXT_GRAPHIC;
                 break;
             case 'r':
             case 'R':
