@@ -322,42 +322,56 @@ void arcade::Minesweeper::update(long deltaTime)
             this->_engine.switchToMenu();
             return;
         }
-        if (event.front().type == arcade::EventType::Key && event.front().status && event.front().key == ARCADE_KEY_RESTART) {
-            this->_engine.restartGame();
-            return;
-        }
-        if (this->_gameState != PLAYING || event.front().type != arcade::EventType::Key || !event.front().status)
-            continue;
-        switch (event.front().key) {
-            case ARCADE_KEY_LEFT:
-                if (this->_cursorCol > 0)
-                    this->_cursorCol -= 1;
-                break;
-            case ARCADE_KEY_RIGHT:
-                if (this->_cursorCol + 1 < MINESWEEPER_SIZE)
-                    this->_cursorCol += 1;
-                break;
-            case ARCADE_KEY_UP:
-                if (this->_cursorRow > 0)
-                    this->_cursorRow -= 1;
-                break;
-            case ARCADE_KEY_DOWN:
-                if (this->_cursorRow + 1 < MINESWEEPER_SIZE)
-                    this->_cursorRow += 1;
-                break;
-            case ARCADE_KEY_ENTER:
-                if (this->_firstMove) {
-                    this->placeMines(this->_cursorRow, this->_cursorCol);
-                    this->_firstMove = false;
-                }
-                this->revealCell(this->_cursorRow, this->_cursorCol);
-                this->_gameState = this->getGameState();
-                break;
-            case ARCADE_KEY_SPACE:
-                this->toggleFlag(this->_cursorRow, this->_cursorCol);
-                break;
-            default:
-                break;
+        if (event.front().type == arcade::EventType::Key && event.front().status) {
+            if (event.front().key == ARCADE_KEY_ESCAPE) {
+                this->_engine.stopEngine();
+                return;
+            }
+            if (event.front().key == ARCADE_KEY_RESTART) {
+                this->_engine.restartGame();
+                return;
+            }
+            if (event.front().key == ARCADE_KEY_NEXT_GAME) {
+                this->_engine.nextGame();
+                return;
+            }
+            if (event.front().key == ARCADE_KEY_NEXT_GRAPHIC) {
+                this->_engine.nextGraphic();
+                return;
+            }
+            if (this->_gameState != PLAYING)
+                continue;
+            switch (event.front().key) {
+                case ARCADE_KEY_LEFT:
+                    if (this->_cursorCol > 0)
+                        this->_cursorCol -= 1;
+                    break;
+                case ARCADE_KEY_RIGHT:
+                    if (this->_cursorCol + 1 < MINESWEEPER_SIZE)
+                        this->_cursorCol += 1;
+                    break;
+                case ARCADE_KEY_UP:
+                    if (this->_cursorRow > 0)
+                        this->_cursorRow -= 1;
+                    break;
+                case ARCADE_KEY_DOWN:
+                    if (this->_cursorRow + 1 < MINESWEEPER_SIZE)
+                        this->_cursorRow += 1;
+                    break;
+                case ARCADE_KEY_ENTER:
+                    if (this->_firstMove) {
+                        this->placeMines(this->_cursorRow, this->_cursorCol);
+                        this->_firstMove = false;
+                    }
+                    this->revealCell(this->_cursorRow, this->_cursorCol);
+                    this->_gameState = this->getGameState();
+                    break;
+                case ARCADE_KEY_SPACE:
+                    this->toggleFlag(this->_cursorRow, this->_cursorCol);
+                    break;
+                default:
+                    break;
+            }
         }
     }
 }
