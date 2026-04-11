@@ -126,6 +126,10 @@ std::queue<arcade::Event> arcade::Allegro5::listen() const
                         currentEvent.key = ARCADE_KEY_ENTER;
                         events.push(currentEvent);
                         break;
+                    case ALLEGRO_KEY_ESCAPE:
+                        currentEvent.key = ARCADE_KEY_ESCAPE;
+                        events.push(currentEvent);
+                        break;
                     case ALLEGRO_KEY_SPACE:
                         currentEvent.key = ARCADE_KEY_SPACE;
                         events.push(currentEvent);

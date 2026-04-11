@@ -78,6 +78,9 @@ std::queue<arcade::Event> arcade::SFML::listen() const
                 case sf::Keyboard::Enter:
                     event.key = ARCADE_KEY_ENTER;
                     break;
+                case sf::Keyboard::Escape:
+                    event.key = ARCADE_KEY_ESCAPE;
+                    break;
                 case sf::Keyboard::Space:
                     event.key = ARCADE_KEY_SPACE;
                     break;
