@@ -35,6 +35,16 @@ arcade::Centipede::Centipede(Engine& engine) : AGame(engine)
     }
 }
 
+void arcade::Centipede::check_collision()
+{
+    for (std::vector<CentipedeEnemy>::iterator it = _centipede.begin(); it != _centipede.end(); ++it) {
+        for (std::deque<arcade::vector2f>::iterator seg = it->body.begin(); seg != it->body.end(); ++seg) {
+            if (seg->x == _player.x && seg->y == _player.y)
+                _alive = false;
+        }
+    }
+}
+
 void arcade::Centipede::draw_obstacles()
 {
         std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
@@ -68,6 +78,15 @@ void arcade::Centipede::move_centipede()
                 head.x += _cell_size;
             if (it->dir == LEFT)
                 head.x -= _cell_size;
+        }
+        for (std::vector<Obstacle>::iterator obs = _obstacles.begin(); obs != _obstacles.end(); ++obs) {
+            if (head.x == obs->pos.x && head.y == obs->pos.y) {
+                head.y += _cell_size;
+                if (it->dir == RIGHT)
+                    it->dir = LEFT;
+                else
+                    it->dir = RIGHT;
+            }
         }
         it->body.push_front(head);
         it->body.pop_back();
@@ -181,6 +200,7 @@ void arcade::Centipede::update(long deltaTime)
     if (_timer >= _speed) {
         _timer = 0.0f;
         move_centipede();
+        check_collision();
     }
 }
 

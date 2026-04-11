@@ -39,6 +39,7 @@ namespace arcade {
             void draw_centipede();
             void move_centipede();
             void draw_obstacles();
+            void check_collision();
 
         public:
             Centipede(Engine& engine);
