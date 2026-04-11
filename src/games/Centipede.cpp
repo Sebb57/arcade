@@ -140,6 +140,8 @@ void arcade::Centipede::handleInput()
             _player.y -= _cell_size;
         if (event.key == 'm')
             _engine.switchToMenu();
+        if (event.key == ' ')
+            _engine.switchGame();
     }
     if (_player.x < 0)
         _player.x = 0;
@@ -190,12 +192,12 @@ void arcade::Centipede::draw_player()
 
 void arcade::Centipede::update(long deltaTime)
 {    
+    handleInput();
+
     if (!_alive)
         return;
 
     _timer += 1.0f / FPS_LIMIT;
-
-    handleInput();
 
     if (_timer >= _speed) {
         _timer = 0.0f;
@@ -206,6 +208,11 @@ void arcade::Centipede::update(long deltaTime)
 
 void arcade::Centipede::draw()
 {
+    float gridW = _cols * _cell_size / 100.0f;
+    float gridH = _rows * _cell_size / 100.0f;
+    float originX = (1.0f - gridW) / 2.0f;
+    float originY = (1.0f - gridH) / 2.0f;
+
     std::shared_ptr<arcade::IGraphic> g = _graphic.lock();
     if (!g) return;
 
@@ -213,6 +220,10 @@ void arcade::Centipede::draw()
     draw_centipede();
     draw_player();
     draw_obstacles();
+    if (!_alive) {
+        arcade::vector2f textPos = {originX + gridW / 2.0f, originY + gridH / 2.0f};
+        g->drawText("GAME OVER", textPos, {255,80,80,255});
+    }
     g->update();
     _pendingEvents = g->listen();
 }
