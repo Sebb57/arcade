@@ -130,39 +130,6 @@ std::queue<arcade::Event> arcade::Allegro5::listen() const
                         break;
                 }
                 break;
-            case ALLEGRO_EVENT_KEY_UP:
-                currentEvent.type = arcade::EventType::Key;
-                currentEvent.status = false;
-                switch (ev.keyboard.keycode) {
-                    case ALLEGRO_KEY_LEFT:
-                        currentEvent.key = ARCADE_KEY_LEFT;
-                        events.push(currentEvent);
-                        break;
-                    case ALLEGRO_KEY_RIGHT:
-                        currentEvent.key = ARCADE_KEY_RIGHT;
-                        events.push(currentEvent);
-                        break;
-                    case ALLEGRO_KEY_UP:
-                        currentEvent.key = ARCADE_KEY_UP;
-                        events.push(currentEvent);
-                        break;
-                    case ALLEGRO_KEY_DOWN:
-                        currentEvent.key = ARCADE_KEY_DOWN;
-                        events.push(currentEvent);
-                        break;
-                    case ALLEGRO_KEY_ENTER:
-                    case ALLEGRO_KEY_PAD_ENTER:
-                        currentEvent.key = ARCADE_KEY_ENTER;
-                        events.push(currentEvent);
-                        break;
-                    case ALLEGRO_KEY_SPACE:
-                        currentEvent.key = ARCADE_KEY_SPACE;
-                        events.push(currentEvent);
-                        break;
-                    default:
-                        break;
-                }
-                break;
             case ALLEGRO_EVENT_KEY_CHAR:
                 if (ev.keyboard.unichar > 0 && ev.keyboard.unichar < 128) {
                     currentEvent.type = arcade::EventType::Key;
