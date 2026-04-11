@@ -29,7 +29,7 @@ Arcade is a modular retro gaming platform written in C++ that acts as a core lau
 ### Prerequisites
 
 - Linux or UNIX system
-- `cmake`, `g++`, `ncurses`, `sfml`, `sdl2` installed
+- `cmake`, `g++`, `ncurses`, `sfml`, `sdl2`, `allegro5` installed
 
 ### Installation
 
@@ -53,4 +53,9 @@ cmake --build .
 
 ## Controls
 
-Once the arcade is started, you can navigate through the menu using your **arrows key**, select a game or graphical library with the **enter key** and quit a game or the arcade the the **key 'q'**
+- **Arrow keys**: navigate through the menu
+- **Enter**: launch the selected game or graphical library
+- **Escape**: exit the arcade directly
+- **Q**: quit the current game (or exit the arcade if in the menu)
+- **A**: switch directly to the next game
+- **Z**: switch directly to the next graphical library
