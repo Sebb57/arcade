@@ -26,7 +26,6 @@ namespace arcade {
         std::vector<std::string> _graphicPaths;
         std::string _gamePath;
         std::string _graphicPath;
-        std::string _username = "John Doe";
 
         public:
             GameMenu(Engine& engine);

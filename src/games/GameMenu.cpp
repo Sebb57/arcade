@@ -270,6 +270,6 @@ void arcade::GameMenu::draw()
     graphic->drawText("Scores:", {0.1f, 0.7f}, {255, 255, 50});
     graphic->drawText("No score yet", {0.1f, 0.75f}, {255, 255, 255});
     graphic->drawText("Player:", {0.6f, 0.7f}, {255, 255, 50});
-    graphic->drawText(this->_username, {0.6f, 0.75f}, {255, 255, 255});
+    graphic->drawText(this->_engine.getUsername(), {0.6f, 0.75f}, {255, 255, 255});
     graphic->update();
 }
