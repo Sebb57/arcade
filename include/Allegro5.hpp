@@ -43,9 +43,9 @@ public:
     virtual void drawRectangle(arcade::vector2f pos, arcade::vector2f size, arcade::rgb bcolor = {0, 0, 0, 0}, arcade::rgb color = {0, 0, 0, 0}, bool fill = false, float angle = 0.0f) const final;
     virtual void drawSprite(std::string path, float scale = 1.0f, arcade::vector2f origin = {0.0f, 0.0f}, float angle = 0.0f) const final;
     void drawText(std::string text, arcade::vector2f origin = {0.0f, 0.0f},
-                  arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0},
-                  float scale = 1.0f,
-                  std::string font = "../assets/0xProtoNerdFont-Regular.ttf") const final;
+        arcade::rgb color = {0, 0, 0, 0}, arcade::rgb fcolor = {0, 0, 0, 0},
+        float scale = 1.0f,
+        std::string font = "../assets/0xProtoNerdFont-Regular.ttf") const final;
 };
 }
 
