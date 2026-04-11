@@ -129,23 +129,11 @@ std::string arcade::GameMenu::getNextGraphic(const std::string& currentGraphic) 
     if (this->_graphicPaths.empty())
         return "";
 
-    std::size_t startIndex = 0;
-
     for (std::size_t i = 0; i < this->_graphicPaths.size(); i++) {
-        if (this->_graphicPaths[i] == currentGraphic) {
-            startIndex = (i + 1) % this->_graphicPaths.size();
-            break;
-        }
+        if (this->_graphicPaths[i] == currentGraphic)
+            return this->_graphicPaths[(i + 1) % this->_graphicPaths.size()];
     }
-
-    for (std::size_t offset = 0; offset < this->_graphicPaths.size(); offset++) {
-        const std::string& graphicPath = this->_graphicPaths[(startIndex + offset) % this->_graphicPaths.size()];
-
-        if (graphicPath == this->getSelectedGraphic())
-            continue;
-        return graphicPath;
-    }
-    return "";
+    return this->_graphicPaths[0];
 }
 
 void arcade::GameMenu::selectGame(const std::string& gamePath) noexcept
