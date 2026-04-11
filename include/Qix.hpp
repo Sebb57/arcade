@@ -50,6 +50,7 @@ class Qix : public arcade::AGame {
     bool _dead = false;
     bool _isDrawing = false;
     bool _win = false;
+    bool _scoreSaved = false;
     std::chrono::steady_clock::time_point _invincibilityEnd;
 
     class SparxEntity {
@@ -109,6 +110,8 @@ class Qix : public arcade::AGame {
     void killMarker();
     void captureArea();
     float computeArenaArea() const;
+    int getScore() const;
+    void saveScoreIfNeeded();
 
     public:
         Qix(Engine& engine);

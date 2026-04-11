@@ -1,3 +1,10 @@
+/*
+** EPITECH PROJECT, 2026
+** Arcade
+** File description:
+** score.cpp
+*/
+
 #include "score.hpp"
 #include <string>
 #include <algorithm>

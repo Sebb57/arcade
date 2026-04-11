@@ -8,6 +8,7 @@
 #include "constants.hpp"
 #include "Engine.hpp"
 #include "Minesweeper.hpp"
+#include "score.hpp"
 #include <algorithm>
 #include <queue>
 #include <memory>
@@ -302,6 +303,14 @@ int arcade::Minesweeper::getScore() const
     return std::clamp(revealScore + timeScore, 0, 1000);
 }
 
+void arcade::Minesweeper::saveScoreIfNeeded()
+{
+    if (this->_scoreSaved || this->_gameState == PLAYING)
+        return;
+    arcade::ScoreUtils::saveScore("minesweeper", this->_engine.getUsername(), this->getScore());
+    this->_scoreSaved = true;
+}
+
 void arcade::Minesweeper::update(long deltaTime)
 {
     std::shared_ptr<arcade::IGraphic> graphic = this->_graphic.lock();
@@ -313,6 +322,7 @@ void arcade::Minesweeper::update(long deltaTime)
         this->_remainingTimeNs = std::max(0ll, this->_remainingTimeNs - deltaTime);
         if (this->_remainingTimeNs == 0) {
             this->_gameState = LOSE;
+            this->saveScoreIfNeeded();
             return;
         }
     }
@@ -365,6 +375,7 @@ void arcade::Minesweeper::update(long deltaTime)
                     }
                     this->revealCell(this->_cursorRow, this->_cursorCol);
                     this->_gameState = this->getGameState();
+                    this->saveScoreIfNeeded();
                     break;
                 case ARCADE_KEY_SPACE:
                     this->toggleFlag(this->_cursorRow, this->_cursorCol);
@@ -382,6 +393,7 @@ void arcade::Minesweeper::draw()
 
     if (!graphic || !graphic->isOpen())
         return;
+    this->saveScoreIfNeeded();
     if (this->_map.empty() || this->_revealed.size() != this->_map.size())
         return;
 

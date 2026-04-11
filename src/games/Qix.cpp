@@ -1,6 +1,7 @@
 #include "Qix.hpp"
 #include "IGraphic.hpp"
 #include "constants.hpp"
+#include "score.hpp"
 #include <csignal>
 #include <iostream>
 #include <string>
@@ -653,6 +654,19 @@ float arcade::Qix::computeArenaArea() const
     return polygonArea(this->_arena);
 }
 
+int arcade::Qix::getScore() const
+{
+    return std::clamp(this->_occupiedArea * 10, 0, 1000);
+}
+
+void arcade::Qix::saveScoreIfNeeded()
+{
+    if (this->_scoreSaved || (!this->_win && this->_remainingLives > 0))
+        return;
+    arcade::ScoreUtils::saveScore("qix", this->_engine.getUsername(), this->getScore());
+    this->_scoreSaved = true;
+}
+
 void arcade::Qix::captureArea()
 {
     if (this->_drawnLine.size() < 2) {
@@ -776,6 +790,7 @@ void arcade::Qix::update(long deltaTime)
 
     if (!graphic || !graphic->isOpen())
         return;
+    this->saveScoreIfNeeded();
     if (!this->_win && this->_remainingLives > 0) {
         if (!this->_dead)
             this->_qix.updateQix(this->_arena);
@@ -840,6 +855,7 @@ void arcade::Qix::draw()
 
     if (!graphic || !graphic->isOpen())
         return;
+    this->saveScoreIfNeeded();
     graphic->clear();
     if (this->_win) {
         graphic->drawText("You won!", {0.5f, 0.5f}, {0, 255, 0});

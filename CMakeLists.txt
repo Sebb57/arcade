@@ -20,6 +20,8 @@ pkg_check_modules(ALLEGRO REQUIRED IMPORTED_TARGET
 
 add_library(core
     src/DynamicLibrary.cpp
+    src/ScoreUtils.cpp
+    src/score.cpp
 )
 target_include_directories(core PUBLIC include)
 target_link_libraries(core PUBLIC ${CMAKE_DL_LIBS})
@@ -105,7 +107,6 @@ add_executable(${PROJECT_NAME}
     src/main.cpp
     src/Engine.cpp
     src/games/GameMenu.cpp
-    src/score.cpp
 )
 target_link_libraries(${PROJECT_NAME} PRIVATE core)
 set_target_properties(${PROJECT_NAME} PROPERTIES
