@@ -40,6 +40,7 @@ namespace arcade {
         bool _firstMove = true;
         GameState _gameState = GameState::PLAYING;
         long long _remainingTimeNs = NANOSECONDS_PER_SECOND * MINESWEEPER_TIME_LIMIT_SECONDS;
+        bool _scoreSaved = false;
 
         void initializeMap();
         void placeMines(std::size_t safeRow, std::size_t safeCol);
@@ -52,6 +53,7 @@ namespace arcade {
         int getScore() const;
         bool isInside(const int row, const int col) const;
         bool isProtectedCell(std::size_t row, std::size_t col, std::size_t safeRow, std::size_t safeCol) const;
+        void saveScoreIfNeeded();
 
         public:
             Minesweeper(Engine& engine);
