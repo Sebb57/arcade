@@ -130,6 +130,18 @@ std::queue<arcade::Event> arcade::Allegro5::listen() const
                         currentEvent.key = ARCADE_KEY_SPACE;
                         events.push(currentEvent);
                         break;
+                    case ALLEGRO_KEY_A:
+                        currentEvent.key = ARCADE_KEY_NEXT_GAME;
+                        events.push(currentEvent);
+                        break;
+                    case ALLEGRO_KEY_Z:
+                        currentEvent.key = ARCADE_KEY_NEXT_GRAPHIC;
+                        events.push(currentEvent);
+                        break;
+                    case ALLEGRO_KEY_R:
+                        currentEvent.key = ARCADE_KEY_RESTART;
+                        events.push(currentEvent);
+                        break;
                     default:
                         break;
                 }
