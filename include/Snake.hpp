@@ -23,11 +23,14 @@ namespace arcade {
             int _rows;
             float _cellSize;
             bool _won;
+            bool _scoreSaved = false;
 
             void _placeFood();
             void handleInput();
             void move();
             void checkCollision();
+            int getScore() const;
+            void saveScoreIfNeeded();
 
         public:
             Snake(Engine& engine);

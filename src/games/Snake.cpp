@@ -7,9 +7,10 @@
 
 #include "Snake.hpp"
 #include "Engine.hpp"
+#include "score.hpp"
 #include "constants.hpp"
+#include <algorithm>
 #include <cstdlib>
-#include <ctime>
 #include <ctime>
 #include <iostream>
 
@@ -151,12 +152,32 @@ void arcade::Snake::checkCollision()
     }
 }
 
+int arcade::Snake::getScore() const
+{
+    const int initialSnakeLength = 4;
+    const int maxFoodCount = (this->_cols * this->_rows) - initialSnakeLength;
+
+    if (maxFoodCount <= 0)
+        return 0;
+    return std::clamp((this->_score * 1000) / maxFoodCount, 0, 1000);
+}
+
+void arcade::Snake::saveScoreIfNeeded()
+{
+    if (this->_scoreSaved || this->_alive)
+        return;
+    arcade::ScoreUtils::saveScore("snake", this->_engine.getUsername(), this->getScore());
+    this->_scoreSaved = true;
+}
+
 void arcade::Snake::update(long deltaTime)
 {    
     handleInput();
 
-    if (!_alive)
+    if (!_alive) {
+        saveScoreIfNeeded();
         return;
+    }
 
     _timer += static_cast<float>(deltaTime) / NANOSECONDS_TO_SECONDS;
 
@@ -165,6 +186,7 @@ void arcade::Snake::update(long deltaTime)
         move();
         checkCollision();
     }
+    saveScoreIfNeeded();
 }
 
 void arcade::Snake::draw()
@@ -179,11 +201,13 @@ void arcade::Snake::draw()
     float originX = (1.0f - gridW) / 2.0f;
     float originY = (1.0f - gridH) / 2.0f;
     float cell = _cellSize / 100.0f;
+    std::string scoreText = "Score: " + std::to_string(getScore());
 
     g->drawLine({originX, originY}, gridW, {255,255,255,255}, 0.0f);
     g->drawLine({originX, originY + gridH}, gridW, {255,255,255,255}, 0.0f);
     g->drawLine({originX, originY}, gridH, {255,255,255,255}, 90.0f);
     g->drawLine({originX + gridW, originY}, gridH, {255,255,255,255}, 90.0f);
+    g->drawText(scoreText, {originX, std::max(0.02f, originY - 0.05f)}, {255, 255, 255, 255});
 
     for (std::deque<arcade::vector2f>::iterator it = _body.begin(); it != _body.end(); ++it) {
         arcade::vector2f pos = {originX + it->x / 100.0f, originY + it->y / 100.0f};
@@ -200,6 +224,7 @@ void arcade::Snake::draw()
         g->drawText("YOU WIN!", {originX + gridW / 2.0f, originY + gridH / 2.0f}, {255,255,80,255});
     else if (!_alive)
         g->drawText("GAME OVER", {originX + gridW / 2.0f, originY + gridH / 2.0f}, {255,80,80,255});
+    saveScoreIfNeeded();
 
     g->update();
 
