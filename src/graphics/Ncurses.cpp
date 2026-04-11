@@ -196,6 +196,10 @@ std::queue<arcade::Event> arcade::Ncurses::listen() const
             case 'A':
                 event.key = ARCADE_KEY_NEXT_GAME;
                 break;
+            case 'z':
+            case 'Z':
+                event.key = ARCADE_KEY_NEXT_GRAPHIC;
+                break;
             case 'r':
             case 'R':
                 event.key = ARCADE_KEY_RESTART;

@@ -124,6 +124,30 @@ std::string arcade::GameMenu::getNextGame(const std::string& currentGame) const 
     return "";
 }
 
+std::string arcade::GameMenu::getNextGraphic(const std::string& currentGraphic) const noexcept
+{
+    if (this->_graphicPaths.empty())
+        return "";
+
+    std::size_t startIndex = 0;
+
+    for (std::size_t i = 0; i < this->_graphicPaths.size(); i++) {
+        if (this->_graphicPaths[i] == currentGraphic) {
+            startIndex = (i + 1) % this->_graphicPaths.size();
+            break;
+        }
+    }
+
+    for (std::size_t offset = 0; offset < this->_graphicPaths.size(); offset++) {
+        const std::string& graphicPath = this->_graphicPaths[(startIndex + offset) % this->_graphicPaths.size()];
+
+        if (graphicPath == this->getSelectedGraphic())
+            continue;
+        return graphicPath;
+    }
+    return "";
+}
+
 void arcade::GameMenu::selectGame(const std::string& gamePath) noexcept
 {
     for (std::size_t i = 0; i < this->_gamePaths.size(); i++) {
@@ -131,6 +155,17 @@ void arcade::GameMenu::selectGame(const std::string& gamePath) noexcept
             continue;
         this->_gameIndex = i;
         this->_gamePath = gamePath;
+        return;
+    }
+}
+
+void arcade::GameMenu::selectGraphic(const std::string& graphicPath) noexcept
+{
+    for (std::size_t i = 0; i < this->_graphicPaths.size(); i++) {
+        if (this->_graphicPaths[i] != graphicPath)
+            continue;
+        this->_graphicIndex = i;
+        this->_graphicPath = graphicPath;
         return;
     }
 }
@@ -153,6 +188,10 @@ void arcade::GameMenu::update(long deltaTime)
             return;
         }
         if (event.front().type == arcade::EventType::Key && event.front().status) {
+            if (event.front().key == ARCADE_KEY_NEXT_GRAPHIC) {
+                this->_engine.nextGraphic();
+                return;
+            }
             switch (event.front().key) {
                 case 79:
                 case 80:
